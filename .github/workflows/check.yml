@@ -1,0 +1,19 @@
+name: Check proofs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch pinned Lean and check every tracked proof
+        run: |
+          version=$(cut -d: -f2 lean-toolchain)
+          base="lean-${version#v}-linux"
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/$version/$base.tar.zst" -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/$base/bin:$PATH" bash check.sh
