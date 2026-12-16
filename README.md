@@ -1,10 +1,10 @@
 # Philosophy Atlas
 
-[Explore the map](https://neolorenzo.github.io/philosophy-atlas/) · [Chapters](https://neolorenzo.github.io/philosophy-atlas/#chapters) · [Claims](https://neolorenzo.github.io/philosophy-atlas/#claims) · [Proofs](https://neolorenzo.github.io/philosophy-atlas/#proofs)
+[Explore the atlas](https://neolorenzo.github.io/philosophy-atlas/)
 
 What follows from knowing that I am conscious? This is a working account of Lorenzo’s philosophy, from the grounds of scientific knowledge to questions of fulfillment, reciprocity and public institutions.
 
-Select a node for the short version. Open its chapter for the argument, the open question and the relevant claims. The lines show thematic connections. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
+Follow the arrows for suggested reading paths. Select an idea to read its chapter, claims and proofs in place. Search with / and press Escape to return to the chart. The arrows show thematic connections. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
 
 ## Reading the evidence
 
