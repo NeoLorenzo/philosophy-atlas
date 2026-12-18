@@ -48,3 +48,37 @@ for (const [title,body,src,key] of proofs) {
   declarations.delete(src);
 }
 console.log(argumentsMap.length+' arguments, '+argumentsMap.flatMap(a=>a.nodes).length+' nodes, '+argumentsMap.flatMap(a=>a.rules).length+' mapped steps, '+argumentsMap[0].nodes.filter(n=>n.test).length+' countermodels, '+proofs.length+' paired proofs, '+claims.length+' original records');
+
+// The reconstruction is independent of proof generation.
+const {propositions,byId,sequence,scope,uses,distinctions,captions,examples,statusNames,kinds} =
+  vm.runInNewContext(read('docs/system.js')+';({propositions,byId,sequence,scope,uses,distinctions,captions,examples,statusNames,kinds})');
+assert.equal(propositions.length,byId.size);
+assert.deepEqual(new Set(propositions.flatMap(n=>n.refs)),ids);
+assert.deepEqual(new Set(Object.keys(captions)),new Set(byId.keys()));
+const reached=new Set();
+for(const n of propositions){
+  assert(/^[PDC][1-9]\d*$/.test(n.id));
+  assert(n.text&&n.refs.length&&statusNames[n.status]&&captions[n.id]);
+  assert(!n.text.includes('?'),n.id);
+  assert(n.kind==='-'?!n.inputs.length:!!kinds[n.kind]&&n.inputs.length);
+  assert.equal(new Set(n.inputs).size,n.inputs.length);
+  if(n.id.startsWith('C'))assert(n.inputs.length);
+  for(const id of n.inputs){
+    assert(reached.has(id),n.id+' uses a missing or forward input '+id);
+    assert(uses.get(id).includes(n.id));
+  }
+  for(const other of propositions.filter(m=>m.id!==n.id&&m.row===n.row)){
+    assert(Math.abs(n.col-other.col)*326>282,n.id+' overlaps '+other.id);
+  }
+  reached.add(n.id);
+}
+const coverage=new Set();
+for(const n of sequence){
+  coverage.add(n.id);
+  n.inputs.forEach(k=>coverage.add(k));
+  if(scope[n.id])coverage.add(scope[n.id]);
+}
+assert.deepEqual(coverage,reached,'Guided reading must include every statement');
+for(const [a,b,note] of distinctions)assert(byId.has(a)&&byId.has(b)&&note);
+for(const [k,tests] of Object.entries(examples))assert(byId.has(k)&&tests.every(i=>i>0&&i<=proofs.length));
+console.log('Reconstruction:',byId.size,'statements,',sequence.length,'reading steps,',propositions.reduce((a,n)=>a+n.inputs.length,0),'input references');

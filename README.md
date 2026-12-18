@@ -1,24 +1,19 @@
 # Philosophy Atlas
 
-[Open the atlas](https://neolorenzo.github.io/philosophy-atlas/)
+[Open the atlas](https://neolorenzo.github.io/philosophy-atlas/) · [Read the canonical method](METHOD.md)
 
-Thirty arguments occupy one canvas. Select **View all** to see their conclusions and miniature derivations. Use the wheel or pinch to zoom. Drag to pan. Select a statement or the ∧ junction to inspect a step. Search with / for a record, argument, essay or proof.
+Start with the claim that thinking is happening. Follow its two branches to the existence of a thinker and the occurrence of conscious experience. The same statements feed later arguments about knowledge, the self and value.
 
-Read each diagram from premises to conclusion. Joined lines indicate inputs used together. Amber marks assumptions that need independent justification. Hypothetical cases and reconstructions are labelled separately. Green identifies the result of a conditional inference. Conclusions may be tests of a position, including positions Lorenzo rejects. The original 71 records and 15 essays are accessible in the reader.
+## Reading the chart
 
-**Remove from this derivation** disables an input and the downstream steps in this argument. It does not assert the opposite or rule out other proofs. The five starting premises of the central argument each have a separate checked counterexample. Each model retains the other four premises and violates the conclusion. These examples test the proposed formalization, including the distinction between an incomparable pair and a tie.
+- P identifies a premise, D a definition and C a conclusion. A conclusion keeps its ID when reused as a premise. The original source register uses separate IDs. Search “record” followed by the old ID for the original wording.
+- The ∧ junction gathers the inputs to a step. Solid lines mark deductions, dotted lines indicate supporting reasons and dashed lines mark proposed inferences. A proposal can concern the reasoning behind an endorsed conclusion.
+- Select a junction or a distant input reference to bring the whole step into view. Select a statement to see earlier inputs, subsequent uses, qualifications and optional examples. Setting it aside pauses that route through the diagram. It does not refute the position.
+- Read or the arrow keys follow the argument in dependency order. In reading mode, press the counter to return to the same statement on the map. Phones open in reading mode. Fit all uses abbreviated captions for navigation. Drag to pan, scroll to move down, pinch or use Ctrl and the wheel to zoom. Search with /.
+- The diagram represents 140 statements in 78 reading steps, including qualifications. It covers the 71 public records and draws on the 15 essays. Independent starting points can coexist. It does not claim that every position follows deductively from the first thought.
 
-## Scope of verification
+## Maintaining the reconstruction
 
-The atlas contains 42 inference steps, five finite counterexamples and 37 earlier paired proofs. Lean checks the mathematical conclusions under their exact hypotheses. The author’s commitments, empirical predictions and translation from prose remain separate issues. In particular, the ban on a strictly worse permissible choice already implies maximization under a complete ordering. The thesis that one ought to maximize experience has no independent derivation here.
+The canonical representation is the natural-language graph in [docs/system.js](docs/system.js). Each entry has a stable ID, display column, status, reasoning type with joint inputs, source references and text. Layout is separate from logical priority. The graph requires no proof program to define an argument. Add a caption for navigation and preserve the original source identifiers. Test the reference graph with `node check.cjs`. Open docs/index.html directly or use GitHub Pages.
 
-## Maintenance
-
-Open docs/index.html directly. No build step, analytics or remote assets are required. The source records and original paired proofs are in docs/arguments.js. The essays are in docs/chapters.js. Each tree in docs/map.js specifies its propositions, premise sets, proof terms and English explanation. The same data produces both the interactive diagram and Atlas.lean. Run the following in the repository after changing the formal arguments.
-
-```sh
-node -e "const fs=require('fs');eval(fs.readFileSync('docs/arguments.js','utf8')+fs.readFileSync('docs/map.js','utf8')+';fs.writeFileSync(\'Atlas.lean\', formal.source)')"
-bash check.sh
-```
-
-Use the version in lean-toolchain. Stage any new Lean files before checking. The tests compare the Lean source against the diagram, verify ordering and references, check theorem links and compile tracked proofs with warnings treated as errors.
+The previous 30 formal arguments and 84 paired results remain available as supplements. The earlier models use docs/map.js, docs/arguments.js and the Lean files. They establish conditional results inside those models. They do not certify every diagram arrow, premise or interpretation. Run `bash check.sh` to replay the existing regression checks with the pinned Lean version. No new formalization is needed during reconstruction.

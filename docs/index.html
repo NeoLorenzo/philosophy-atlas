@@ -10,12 +10,12 @@
 <script defer src="chapters.js"></script>
 <script defer src="arguments.js"></script>
 <script defer src="map.js"></script>
-<script defer src="atlas.js"></script>
+<script defer src="system.js"></script><script defer src="atlas.js"></script>
 </head>
 <body>
 <header>
 <h1><img src="mark.svg" width="35" height="35" alt="">Philosophy Atlas</h1>
-<div class="legend"><i>Premise</i><i>Unestablished</i><i>Conclusion</i></div><div id="finder">
+<div class="legend"><i>Premise</i><i>Definition</i><i>Conclusion</i></div><div id="finder">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input type="search" id="search" autocomplete="off" placeholder="Find an argument or claim" aria-label="Find an argument or claim" aria-controls="results"><kbd>/</kbd></label>
 <div id="results" hidden></div>
@@ -24,13 +24,13 @@
 <main id="space" aria-label="Philosophy flowchart">
 <div id="field"></div>
 </main>
-<footer>
-<div class="tools"><button id="prev" aria-label="Previous argument">‹</button><output id="count"></output><button id="next" aria-label="Next argument">›</button></div>
-<span>∧ &nbsp; All inputs required</span>
-<button id="reset" hidden>Restore premises</button>
+<svg id="mini" aria-label="Navigate the map"></svg><footer>
+<div class="tools"><button id="prev" aria-label="Previous step">‹</button><button id="count">Read</button><button id="next" aria-label="Next step">›</button></div>
+<span class="footkey">∧ &nbsp; Joint inputs &nbsp; <em>Deduction</em><em>Support</em><em>Proposed</em></span>
+<button id="reset" hidden>Restore all</button>
 <div class="tools">
-<button id="home">Start</button><button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button>
-<button id="fit">View all</button></div></footer><aside id="reader" hidden aria-label="Idea details">
+<button id="back" title="Previous view" aria-label="Previous view">↶</button><button id="home">Start</button><button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button>
+<button id="fit">Fit all</button></div></footer><aside id="reader" hidden aria-label="Idea details">
 <div class="bar"><span id="current"></span><button aria-label="Close details" id="close">×</button></div>
 <article></article>
 </aside>
