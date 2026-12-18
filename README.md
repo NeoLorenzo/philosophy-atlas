@@ -1,19 +1,24 @@
 # Philosophy Atlas
 
-[Explore the atlas](https://neolorenzo.github.io/philosophy-atlas/)
+[Open the atlas](https://neolorenzo.github.io/philosophy-atlas/)
 
-What follows from knowing that I am conscious? This is a working account of Lorenzo’s philosophy, from the grounds of scientific knowledge to questions of fulfillment, reciprocity and public institutions.
+Thirty arguments occupy one canvas. Select **View all** to see their conclusions and miniature derivations. Use the wheel or pinch to zoom. Drag to pan. Select a statement or the ∧ junction to inspect a step. Search with / for a record, argument, essay or proof.
 
-The diagram traces all 71 registered claims and questions through 79 explained connections. Solid arrows indicate support under the conditions described in the reader, dashed arrows mark unresolved steps and dotted arrows introduce challenges. Select an arrow to read its reasoning and a related proof, or a statement to inspect all its connections. Use Start to return to the central argument, fit to see every claim, or the miniature map to move between arguments. Search with / for all essays, claims and proofs. Press Escape to return to the chart. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
+Read each diagram from premises to conclusion. Joined lines indicate inputs used together. Amber marks assumptions that need independent justification. Hypothetical cases and reconstructions are labelled separately. Green identifies the result of a conditional inference. Conclusions may be tests of a position, including positions Lorenzo rejects. The original 71 records and 15 essays are accessible in the reader.
 
-## Reading the evidence
+**Remove from this derivation** disables an input and the downstream steps in this argument. It does not assert the opposite or rule out other proofs. The five starting premises of the central argument each have a separate checked counterexample. Each model retains the other four premises and violates the conclusion. These examples test the proposed formalization, including the distinction between an incomparable pair and a tie.
 
-- Conviction belongs to the author. Estimated ratings are interpretations. Unrated views have no assigned strength.
-- Reconstructions are tentative readings. A hypothetical counterexample tests an argument without claiming the example occurs in real life.
-- Each English proof includes a link to the corresponding Lean declaration. The checker verifies the formal statement. Readers can judge whether it captures the intended meaning.
+## Scope of verification
 
-## Running and maintaining the site
+The atlas contains 42 inference steps, five finite counterexamples and 37 earlier paired proofs. Lean checks the mathematical conclusions under their exact hypotheses. The author’s commitments, empirical predictions and translation from prose remain separate issues. In particular, the ban on a strictly worse permissible choice already implies maximization under a complete ordering. The thesis that one ought to maximize experience has no independent derivation here.
 
-Open `docs/index.html` in a browser. GitHub Pages serves the same static files from `main /docs`. There is no build step, analytics or remote font service. The graph is in `docs/map.js`. The hand-authored chapter data lives in `docs/chapters.js`. The English proofs and claim register are in `docs/arguments.js`.
+## Maintenance
 
-Run `bash check.sh` with Node.js, Git and the Lean version in `lean-toolchain`. Check the English and formal arguments together after any revision. The script checks chapter references, proof links, and all tracked Lean declarations. It cannot verify the accuracy of the English translations.
+Open docs/index.html directly. No build step, analytics or remote assets are required. The source records and original paired proofs are in docs/arguments.js. The essays are in docs/chapters.js. Each tree in docs/map.js specifies its propositions, premise sets, proof terms and English explanation. The same data produces both the interactive diagram and Atlas.lean. Run the following in the repository after changing the formal arguments.
+
+```sh
+node -e "const fs=require('fs');eval(fs.readFileSync('docs/arguments.js','utf8')+fs.readFileSync('docs/map.js','utf8')+';fs.writeFileSync(\'Atlas.lean\', formal.source)')"
+bash check.sh
+```
+
+Use the version in lean-toolchain. Stage any new Lean files before checking. The tests compare the Lean source against the diagram, verify ordering and references, check theorem links and compile tracked proofs with warnings treated as errors.

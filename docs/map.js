@@ -1,156 +1,375 @@
-// Claim, status override, reading text, position in the drawing, overview label.
-const propositions = [
-  ["K1", "Certain", "I am experiencing something right now.", 0.0, -1.0, "I experience now"],
-  ["K3", "Boundary", "Only my own experience is absolutely certain.", 0.0, 0.0, "Only my experience is certain"],
-  ["E9", "Open inference", "Should only my experience count because only it is certain?", 0.0, 1.0, "Should certainty set value?"],
-  ["E5", "Value judgment", "I judge goodness by my long-term fulfillment.", 0.0, 2.0, "I value fulfillment over time"],
-  ["E1", "Duty · derivation open", "I ought to maximize my conscious experience.", 0.0, 3.0, "Maximize my experience"],
-  ["K2", "Definition", "I call the subject of this experience “me.”", 1.64, -1.35, "I call the subject me"],
-  ["K4", "Open question", "What exactly makes up this “me”?", 4.57, -1.0, "What makes me me?"],
-  ["I1", "", "I initially count both perfect copies as me.", 5.87, -1.5, "Both copies start as me"],
-  ["I2", "", "Different experiences gradually separate the copies.", 7.17, -1.0, "Copies diverge"],
-  ["I3", "", "Duplication cannot guarantee that my experience continues.", 5.82, -0.25, "Will I persist?"],
-  ["I4", "", "After a split I pursue my own experience. I expect the copy to do the same.", 7.22, 0.15, "Each pursues his own life"],
-  ["I5", "", "I see no automatic duty to optimize both lives together.", 7.12, 1.3, "No automatic joint duty"],
-  ["R5", "", "How I describe myself can shape my habits.", 3.69, -2.35, "Self-image shapes habits"],
-  ["U4", "", "Could a future me count as a distinct agent?", 5.82, 0.95, "Is future me a new agent?"],
-  ["U8", "Missing premise", "Why am I responsible for a possible future self?", 4.52, 1.35, "Why protect my future self?"],
-  ["S3", "Judgment", "I support protecting people born after I die.", 4.67, 2.85, "Protect future generations"],
-  ["R9", "Reconstruction", "I can test fairness by reversing our roles.", 4.78, 4.1, "Reverse our roles"],
-  ["U6", "", "Would certainty about your experience require sharing it?", 0.35, -2.3, "Must I share your mind?"],
-  ["U5", "", "If your experience became mine, I would count both streams.", 1.52, -2.95, "I would count both streams"],
-  ["R3", "", "I imagine your feelings through my own experience.", -0.95, -2.85, "I project my feelings"],
-  ["C5", "", "Conscious traits may change gradually or in jumps.", -2.15, -3.4, "Awareness may vary"],
-  ["C6", "", "I am unsure which animals are conscious.", -3.45, -3.9, "Do animals feel?"],
-  ["R10", "", "Different rights may depend on different capacities.", -4.7, -3.35, "Rights can vary by capacity"],
-  ["R2", "", "A suitable artificial system might be conscious.", -2.05, -4.65, "Could AI feel?"],
-  ["K7", "Limit", "I can doubt what causes my perceptions.", -1.32, -0.16, "Causes are uncertain"],
-  ["K6", "Certain", "I perceive what seems to be an outside world.", -2.57, -0.65, "I perceive a world"],
-  ["K8", "", "Simulated pain can matter just as much if it feels the same.", -3.85, -1.05, "Virtual pain still hurts"],
-  ["K5", "", "I would prefer a costless false belief that permanently improved my life.", -5.05, -0.47, "I may prefer a useful lie"],
-  ["D6", "", "I would enter a harmless, exclusive machine that guaranteed fulfillment.", -6.5, -0.88, "I would enter"],
-  ["D7", "", "I expect anyone offered that machine would enter.", -7.76, -1.62, "I expect all to enter"],
-  ["D8", "", "Whoever gets the harmless offer ought to enter.", -7.82, -0.26, "Anyone ought to enter"],
-  ["R1", "", "Mental life may arise through natural processes.", -2.49, -2.04, "Minds may arise naturally"],
-  ["O2", "", "The same initial state and laws reproduce the same history.", -3.77, -2.23, "Same start, same history"],
-  ["R6", "", "We may lack ultimate freedom of choice.", -4.97, -2.14, "Are we free?"],
-  ["R7", "", "Justice should focus on prevention and reintegration.", -6.2, -2.72, "Favor repair over revenge"],
-  ["K9", "Practice", "I can rely on science despite uncertainty.", -1.32, 1.04, "I rely on science"],
-  ["K10", "Assumption", "Tested patterns will hold for this decision.", -2.59, 0.75, "I assume patterns persist"],
-  ["O1", "", "Mathematics describes physical relations. Independent numbers remain an open question.", -3.79, -0.03, "Math models relations"],
-  ["R4", "", "Gaps in understanding invite easy explanations.", -3.91, 0.98, "Simple stories can mislead"],
-  ["E10", "Conditional", "Given a goal, evidence can tell me what works.", -1.3, 2.14, "Test what works"],
-  ["S5", "Rule of thumb", "When prediction is hard, I use reliable rules.", -2.64, 2.06, "Use reliable rules"],
-  ["U9", "", "Should a rule win more often or do better on average?", -3.95, 2.88, "How to rank rules?"],
-  ["S1", "Expectation", "How I treat others often shapes their response.", -2.78, 3.21, "Treatment shapes replies"],
-  ["S2", "Practical rule", "Cooperation gives me reason to be kind.", -1.46, 3.25, "Kindness can pay"],
-  ["U7", "Test case", "What if hurting someone secretly benefits me?", -2.65, 4.47, "What if cheating pays?"],
-  ["U3", "Hypothesis", "Must everyone thrive for me to do my best?", -1.34, 4.59, "Must all thrive for me to thrive?"],
-  ["S4", "Premise", "Others’ well-being can directly affect mine.", 0.0, 4.35, "Your welfare affects mine"],
-  ["E8", "Judgment", "Everyone should pursue their own fulfillment.", 1.28, 4.25, "All should seek fulfillment"],
-  ["A1", "", "Helping you can improve my experience.", -0.12, 5.55, "Helping can benefit me"],
-  ["A2", "", "Is every best choice for me also best for you?", -1.49, 5.8, "Do our best choices align?"],
-  ["S6", "", "I can make myself less sensitive to others’ suffering.", 1.2, 5.58, "I can dull my response"],
-  ["S7", "", "I suspect losing empathy costs me other capacities and limits my fulfillment.", 1.87, 6.69, "Empathy loss may cost me"],
-  ["U2", "", "In a genuine conflict my own fulfillment comes first.", 0.02, 6.87, "I put my good first"],
-  ["D4", "Observation", "I avoid pointless pain because I dislike it.", 1.32, 0.05, "I avoid pain"],
-  ["E2", "Candidate", "Does pain itself give me a reason to avoid it?", 1.3, 1.16, "Is pain a reason?"],
-  ["E3", "Missing premise", "When does a reason become a duty?", 1.31, 2.67, "When is it a duty?"],
-  ["E6", "", "Is suffering good for someone who wants it and finds it fulfilling?", 2.56, 1.22, "Can wanted pain be good?"],
-  ["R8", "", "Struggle can contribute to fulfillment.", 3.41, 2.32, "Struggle can fulfill"],
-  ["R14", "", "Income alone may leave a need to contribute unmet.", 3.18, 3.55, "Income may fall short"],
-  ["U1", "", "I think every conscious being is directed toward its own fulfillment.", -1.28, 7.2, "We seek fulfillment"],
-  ["E4", "", "Can biology ground moral authority?", -2.55, 7.65, "Can biology bind us?"],
-  ["E7", "", "I once endorsed moral objectivism. Its meaning remains open.", -3.92, 7.24, "Is morality objective?"],
-  ["U10", "", "An independent AI may have less to gain from cooperation.", -4.08, 4.05, "AI may need us less"],
-  ["U11", "", "I doubt human biological ethics transfers unchanged to AI.", -5.46, 3.04, "Do human ethics transfer?"],
-  ["R15", "", "An obedient AI can produce worse outcomes.", -6.77, 3.19, "Obedience can harm"],
-  ["S8", "Proposed classification", "I support political freedoms as reliable means to fulfillment.", -5.28, 1.66, "Freedom usually helps"],
-  ["S9", "Hypothetical only", "If AI rules better and manipulation maximizes our experience, it ought to end all political freedoms.", -6.64, 1.51, "Could better AI override freedom?"],
-  ["U12", "Open argument", "Whose fulfillment does “our” track when people disagree?", -6.47, 0.38, "Whose good counts?"],
-  ["R11", "", "Intervention can protect meaningful liberty.", -5.55, 4.52, "Intervention can protect choice"],
-  ["R12", "", "Open societies may defend themselves against movements seeking their destruction.", -6.82, 5.08, "May freedom defend itself?"],
-  ["R13", "", "Public incentives can steer innovation toward common goals.", -4.21, 5.48, "Incentives steer invention"]
-];
+// Each row names an atomic input or intermediate result. A rule lists all its inputs.
+// The Lean text is checked against the graph by check.cjs.
+const argumentsMap = [];
+function argument(id,summary,refs,context,rows,steps,limit,related=[]) {
+  const nodes=rows.trim().split('\n').map(line=>{
+    const [key,kind,label,formula,reason]=line.split('|');
+    return {key,kind,label,formula,reason};
+  });
+  const rules=steps.map(([out,inputs,term,english])=>({out,inputs:inputs.split(' '),term,english}));
+  argumentsMap.push({id,summary,refs:refs.split(' '),context,nodes,rules,limit,related});
+}
 
-const links = [
- ['K1','K2','support','Even doubting is an experience. “Me” names whoever is having it.',11],
- ['K1','K3','gap','Doubting is itself an experience. That gives me a certainty. To say it is my only certainty, I still need to rule out every other independent source of certainty. Even the boundaries of the subject remain open.',15],
- ['K3','K7','support','The object I see and the brain that might produce the image both lie outside the experience itself.',23],
- ['K6','K7','support','If a simulation and an external object produce the same sensation, the sensation alone cannot tell me which caused it. I can feel pain without settling its source.',23],
- ['K2','K4','gap','Naming the subject leaves its boundaries unsettled. Would an exact copy also be me?',15],
- ['K7','K9','gap','Doubt leaves room for practical reliance, but past tests alone cannot guarantee success. K10 assumes the tested regularities continue far enough for this decision.',24],
- ['K10','K9','support','If tested patterns persist long enough, past success can guide the next decision. The past alone cannot guarantee this.',24],
- ['K3','E9','gap','Knowing what I experience settles what I can be sure of. I need a further principle that only what I can know with certainty can matter for its own sake. Otherwise another mind could matter even while I doubt its existence.',27],
- ['E9','E5','gap','Even granting that only my experience matters, I still need a reason to evaluate my whole life by fulfillment.',21],
- ['D4','E2','gap','Disliking pain explains my choice. Whether pain gives me a reason independently of desire is still open.',23],
- ['E2','E3','gap','A reason can compete with other reasons. What would make following it compulsory?',2],
- ['E3','E1','gap','Even a duty to avoid pointless suffering would leave a further step. Why must I choose the best life over a slightly less fulfilling one?',1],
- ['E5','E1','gap','I can rank two lives and still allow either one. To derive a duty I need a rule excluding every strictly worse choice when a better one is available. Proof 27 holds the evidence and ranking fixed while changing permission.',27],
- ['E5','E10','support','Once my long-term experience supplies the target, I can investigate which actions advance it. The same predictions could recommend different actions under another target.',22],
- ['K9','E10','support','Given a fixed goal, compare the consequences predicted by the models I trust. If they agree on the best act I can choose it even while I am unsure which model is true.',25],
- ['E10','S5','support','When individual outcomes are hard to predict, I can compare how competing rules usually perform.',37],
- ['S5','S2','support','If cooperation reliably improves my life, kindness can serve as a standing rule under uncertainty.',29],
- ['S1','S2','support','If kindness brings back more than I save by refusing plus what I would receive anyway, cooperation serves my aim. A positive response alone may be too small.',29],
- ['E1','S2','support','If I must maximize fulfillment and cooperation is the best available policy, I have a reason to cooperate.',29],
- ['U7','S2','test','I can prefer mutual cooperation to mutual refusal yet gain by withholding my contribution when you cooperate. Reciprocity alone cannot rule out every secret exception.',28],
- ['S4','U3','gap','Depending on other people’s welfare in some way falls short of needing every individual to reach their maximum.',35],
- ['S4','E8','gap','My stake in others’ flourishing explains why I might want it. Why would that give each person a duty to pursue it?',21],
- ['E1','E8','gap','A duty for me does not by itself bind you. I need a principle applying the same standard to each person from their own point of view. Even then, a duty to cooperate can conflict with my own maximization.',30],
- ['U7','U3','test','A gain at someone else’s expense challenges perfect alignment only if it can take me to my maximum while they fall short of theirs.',36],
- ['K4','U8','gap','If tomorrow’s subject could be distinct from me, what would connect their interests to my duties now?',31],
- ['R9','S3','support','If I would object to an earlier generation imposing harm on me, reversing positions gives me a reason to spare future people.',32],
- ['S3','U8','test','If I care about generations I will never meet, can uncertainty about a future self alone excuse ignoring that self?',33],
- ["K4", "I1", "gap", "A perfect copy tests which properties constitute me. Calling both continuations me assumes that matching those properties suffices."],
- ["I1", "I2", "support", "Initially identical memories can diverge as soon as the two people receive different inputs."],
- ["I1", "I3", "test", "An original can remain alongside a new copy. In symmetric fission neither successor is privileged in that way. Matching the original does not guarantee that this very stream persists."],
- ["I2", "I4", "gap", "Different histories give each successor a distinct standpoint. I expect each to pursue his own experience, a prediction about motivation beyond the fact of divergence."],
- ["I4", "I5", "gap", "Separate pursuits after the split give no rule for combining the lives. A joint duty would need its own justification, especially before the split."],
- ["I3", "U4", "gap", "Uncertain continuity makes it worth treating a future stage as a possible distinct agent. It does not settle whether that model is right."],
- ["U4", "U8", "gap", "Applying the same rule to both stages could simply tell each to look after itself. What gives one stage responsibility for the other?"],
- ["I5", "U4", "test", "If shared origins fail to impose a joint duty on copies, what extra relation makes my future stage different?"],
- ["K4", "R5", "gap", "What I call myself can affect how I act even while the boundaries of the experiencing subject remain unresolved. The causal claim needs evidence."],
- ["K1", "U6", "gap", "I know my own experience from within. Would equally direct access to yours require it to become part of mine?"],
- ["U6", "U5", "support", "If access really made the other stream my own, a standard covering my experience would include both. How to combine them remains open."],
- ["R3", "U6", "test", "Imagining how you feel can guide me without giving me your first-person access. How much knowledge can projection support?"],
- ["C5", "R3", "gap", "If minds differ across several traits, projecting my own feelings onto another mind could miss those differences."],
- ["C5", "C6", "gap", "Gradual changes and jumps leave open which traits, if any, suffice for animal experience."],
- ["C6", "R10", "gap", "If the ability to suffer matters for protection, uncertainty about animal experience raises the question of what evidence a right requires."],
- ["C5", "R2", "gap", "If the relevant traits could be realized artificially, a machine might experience something. The account still needs criteria for sufficiency."],
- ["R1", "C5", "gap", "A natural account invites us to look for measurable traits. It does not decide whether experience changes gradually or appears at a threshold."],
- ["K6", "R1", "gap", "A perceived world suggests a natural explanation of perception. Accepting that explanation requires evidence beyond the appearance itself."],
- ["O2", "R1", "gap", "A replay reproducing my thoughts would fit a natural account of mind, though repetition alone cannot explain how experience arises."],
- ["O2", "R6", "gap", "If the past fixes one outcome, alternatives require a different past. Denying ultimate freedom also assumes freedom needs alternatives under identical conditions."],
- ["R6", "R7", "gap", "If no one chose their ultimate causes, retribution loses one possible basis. Prioritizing prevention and repair still requires a view about the aims of justice."],
- ["K8", "K6", "support", "A simulated burn can present itself as an external event. The appearance is real as an experience even when the object is absent."],
- ["K8", "K5", "gap", "If felt harm matters regardless of its source, could felt benefit also outweigh truth? This requires a judgment about the independent value of truth."],
- ["K5", "D6", "support", "A harmless simulation that makes life more fulfilling fits the preference for a beneficial illusion when there is no competing cost."],
- ["D6", "D7", "gap", "My willingness to enter is one observation. Predicting everyone else would choose the same needs evidence about their preferences."],
- ["D6", "D8", "gap", "My choice becomes a prescription for any recipient only with a rule requiring the better life under the same harmless conditions."],
- ["O1", "K10", "gap", "Mathematical relations can describe observations exactly. Applying them to the next case requires the further assumption that the pattern persists."],
- ["R4", "K10", "test", "A simple story can explain yesterday’s observations while missing a cause that changes tomorrow’s outcome."],
- ["S5", "U9", "gap", "A rule may win often and still have a lower average payoff. Which measure should determine reliability?"],
- ["S5", "S8", "support", "If political freedoms reliably support fulfillment and exceptions are hard to forecast, rule-based egoism gives me a reason to protect them."],
- ["S9", "S8", "test", "Suppose an AI really governed better and manipulation that eliminated every political freedom really maximized our experience. Lorenzo would favor that outcome under those assumptions. This tests whether the rule is absolute. It offers no present mandate."],
- ["U12", "S9", "gap", "When people disagree, the condition “maximizes our experience” has no settled test. Neither a sum of interests nor unanimity follows from the word “our.”"],
- ["R15", "S9", "gap", "Obedience and beneficial outcomes can diverge. Preferring the better outcome in this hypothetical also assumes its value outweighs the loss of political choice."],
- ["U11", "R15", "gap", "A system with different motivations may need a separate account of what counts as a good outcome. Obedience alone cannot supply that account."],
- ["U10", "U11", "support", "If human dependence helps explain cooperation, a more independent system could lack that incentive. This gives one reason to question unchanged transfer."],
- ["S1", "U10", "test", "If a system depends less on others, their response can matter less to its goals. That weakens one instrumental reason to cooperate, leaving other motives open."],
- ["U11", "R11", "gap", "If human values do not automatically carry over, who should decide when an intervention protects meaningful human choice?"],
- ["R11", "R12", "gap", "A society might preserve future freedom by resisting attempts to destroy it. It still needs a safeguard against treating dissent as destruction."],
- ["R13", "R11", "gap", "Changing incentives can expand practical options. Whether a particular intervention improves meaningful choice needs a comparison of its effects."],
- ["U7", "R13", "gap", "If a private exception pays, institutions could change the payoff. Designing a reward that actually serves the public goal is a further problem."],
- ["S4", "A1", "support", "When your welfare affects my experience directly, improving your life can benefit me even without repayment."],
- ["A2", "U3", "test", "One best choice for me that leaves you short of your best would defeat the strongest reading of dependence. A shared best alone cannot rule that out."],
- ["A1", "A2", "gap", "Helping can benefit us both in one case. That gives no guarantee that every best option for me also works best for you."],
- ["S6", "S4", "test", "If I can blunt my response to suffering, I might reduce my own distress without improving anyone else’s life."],
- ["S7", "S6", "test", "Reducing sensitivity may be possible and still costly. Losing empathy could also diminish capacities that make my own life fulfilling. The tradeoff needs evidence."],
- ["A1", "U2", "gap", "A case where helping benefits me cannot settle whose interests I prioritize when our best outcomes conflict."],
- ["U1", "U2", "gap", "Even a universal drive toward fulfillment would describe motivation. Giving my interests priority in a conflict is a further judgment."],
- ["U1", "E4", "gap", "An evolved drive might explain what I pursue. Why would its biological origin give it moral authority?"],
- ["E4", "E7", "gap", "A biological explanation could be objectively true while the authority of the goal remains disputed. What kind of objectivity is at stake?"],
- ["E6", "E2", "test", "If another person actively wants a painful experience and finds it fulfilling, does the pain still count against it?"],
- ["R8", "E6", "gap", "Struggle can contribute to fulfillment, but that leaves open whether suffering is valuable in itself or only for what it enables."],
- ["R8", "R14", "support", "If effort and mastery contribute to fulfillment, replacing wages alone can leave those sources of satisfaction missing."]
+argument('obligation','I ought to maximize my experience','K3 E9 E5 E3 E1 E7 E10',
+'{P A : Type} (me : P) (certain counts : P → Prop) (good life : A → A → Prop) (allowed : A → Prop)',
+`access|given|Only my present experience is certain.|∀ p, certain p ↔ p = me|K3, restricted to whose present experience I know directly. This says nothing yet about value.
+authority|gap|A person counts exactly when their experience is certain to me.|∀ p, counts p ↔ certain p|This would exclude every other person as an independent beneficiary. Uncertainty alone does not give their interests zero weight.
+sole|step|Only my welfare counts in itself.|∀ p, counts p ↔ p = me|E9 concerns the beneficiary. It still leaves the time horizon open.
+horizon|gap|If only I count, my lifetime fulfillment sets the ranking.|(∀ p, counts p ↔ p = me) → ∀ x y, good x y ↔ life x y|The move to a lifetime requires an account of continuity. An ethic focused on the present could agree about the beneficiary and disagree here.
+rank|step|I rank outcomes by my lifetime fulfillment.|∀ x y, good x y ↔ life x y|E5 is endorsed independently. The proposed argument for it is conditional.
+compare|gap|Every pair of outcomes is comparable.|∀ x y, good x y ∨ good y x|A tie allows both comparisons. Incomparability allows neither. Distinct goods may resist ordering.
+veto|gap|Choosing a strictly worse option is forbidden.|∀ x, allowed x → ∀ y, ¬ (good y x ∧ ¬ good x y)|This is the decisive moral commitment. With a complete ranking, it already has the force of maximization.
+duty|end|I ought to maximize my experience.|∀ x, allowed x → ∀ y, life x y|E1 is endorsed. This reads it as a restriction on permissible choices. Existence of a best feasible choice is separate.`,
+[['sole','access authority','fun p => (authority p).trans (access p)','For each person, substitute the condition for certainty into the proposed test for counting. Only my own welfare survives.'],
+['rank','sole horizon','horizon sole','Apply the whole-life standard to the sole beneficiary. Two outcomes are now ordered by their effects on my lifetime.'],
+['duty','rank compare veto',`by
+    intro x hx y
+    apply (rank x y).mp
+    by_cases h : good x y
+    · exact h
+    · exact False.elim (veto x hx y ⟨(compare x y).resolve_left h, h⟩)`,'Take an allowed choice. If it fails to match an alternative, comparability makes the alternative strictly better. The veto then forbids the choice. Thus every allowed choice is at least as fulfilling as every alternative.']],
+'Allow both a painless life and the same life with one extra minute of pointless agony. The ranking can be complete and the beneficiary fixed. Maximization still fails. Removing the veto permits exactly this case. With comparability, the veto and the target are equivalent, so this route does not independently justify the duty.',[1,2,3,27]);
+
+argument('subject','Thought establishes a subject','K1 K2 K4',
+'{P : Type} (thinking : Prop) (thinks : P → Prop)',
+`now|given|I am thinking now.|thinking|The occurrence of thought survives the attempt to doubt it.
+bearer|gap|Every thought has a subject.|thinking → ∃ p, thinks p|This adds a bearer to the occurrence of thinking. Calling the bearer “me” is a naming convention.
+existsNow|end|There is a thinker now.|∃ p, thinks p|The existential claim does not specify the thinker’s boundaries.`,
+[['existsNow','now bearer','bearer now','Apply the bearer principle to this occurrence of thinking. At least one subject exists.']],
+'The same conclusion holds whether a body is essential to this subject or dispensable. Existence gives neither a unique boundary nor persistence through time.',[11,15]);
+
+argument('appearance','Pain leaves its cause unsettled','K6 K7 K8',
+'{W : Type} (pain body : W → Prop)',
+`physical|case|Bodily injury could produce this pain.|∃ w, pain w ∧ body w|A possible explanation of the same felt pain.
+virtual|case|A simulation could reproduce it without injury.|∃ w, pain w ∧ ¬ body w|The felt quality stays fixed. Only the proposed cause changes.
+undecided|end|Pain alone cannot settle whether I am injured.|¬ (∀ w, pain w → body w) ∧ ¬ (∀ w, pain w → ¬ body w)|Certainty would require agreement across every admissible explanation.`,
+[['undecided','physical virtual',`by
+    obtain ⟨u, hu, bu⟩ := physical
+    obtain ⟨v, hv, bv⟩ := virtual
+    exact ⟨fun h => bv (h v hv), fun h => h u hu bu⟩`,'The simulation defeats certainty of injury. The bodily case defeats certainty of its absence.']],
+'Equal felt harm can matter equally to me, as K8 says. That further judgment concerns value. The argument here establishes only a limit on inference.',[23]);
+
+argument('prediction','Evidence can guide action under uncertainty','K9 K10 R4 O1',
+'{M : Type} (predicts : M → Prop) (better : Prop)',
+`agreement|case|Each surviving model favors the same action.|∀ m, predicts m|Fix one comparison and one decision. Model agreement concerns that comparison only.
+reliable|gap|At least one model is reliable here.|∃ m, predicts m → better|A local reliability assumption. Past success alone does not prove it, even for an elegant mathematical model.
+choice|end|The favored action performs better here.|better|The winning action can be known without identifying the right causal story.`,
+[['choice','agreement reliable',`by
+    obtain ⟨m, hm⟩ := reliable
+    exact hm (agreement m)`,'Take the reliable model. It makes the shared prediction. Reliability on that comparison gives the result.']],
+'Two models can match the entire record and fail together tomorrow. This conditional argument does not prove induction or settle what mathematical objects are.',[24,25]);
+
+argument('freedom','Advice can matter in a determined world','O2 R5 R6 R7',
+'(act : Bool → Bool)',
+`yes|case|With advice, the person acts.|act true = true|One fixed response function determines the action for each input.
+no|case|Without advice, the person abstains.|act false = false|The intervention changes an input. An identical history would have identical inputs.
+effect|end|Advice changes the action.|act true ≠ act false|A determined response can depend on reasons and reminders.`,
+[['effect','yes no','by simp [yes, no]','The two inputs to the same function give opposite actions. This supplies a deterministic example of responsiveness.']],
+'Determinism alone settles neither ultimate authorship nor the justification of punishment. A separate premise connects authorship to desert.',[13,16]);
+
+argument('justice','Repair can take priority over retribution','R6 R7',
+'(author desert repair : Prop)',
+`origin|recon|Nobody ultimately authored their character.|¬ author|The claim concerns ultimate self-creation, not the ability to respond to reasons.
+deserves|gap|Retribution requires ultimate authorship.|desert → author|This proposed limit on desert is a moral premise.
+reject|step|Suffering for its own sake lacks a warrant.|¬ desert|Desert here means a warrant to impose suffering solely as payback.
+aim|gap|Without desert, justice should prioritize prevention and repair.|¬ desert → repair|Other aims might compete. Rejecting payback does not choose among the remaining aims.
+policy|end|Justice should prioritize prevention and repair.|repair|A reconstruction of the policy argument.`,
+[['reject','origin deserves','fun d => origin (deserves d)','Deserved payback would require ultimate authorship, contradicting the starting position.'],
+['policy','reject aim','aim reject','Apply the proposed priority among the remaining aims.']],
+'A prevention-only policy might punish an innocent person for deterrence. A separate account of permissible means is needed.',[13]);
+
+argument('standing','Uncertain consciousness can warrant protection','C5 C6 R1 R2 R10',
+'{B : Type} (b : B) (risk contract protect : B → Prop)',
+`exposure|case|This being may suffer.|risk b|Assume credible risk in the particular case. A graded capacity or different substrate alone cannot establish that risk.
+agency|case|It cannot enter an agreement.|¬ contract b|Moral agency and vulnerability can come apart.
+precaution|gap|Credible risk of suffering warrants protection.|∀ x, risk x → protect x|This precautionary rule would apply to artificial and biological beings on the same terms.
+standing|end|Protection can extend beyond contracting agents.|∃ x, protect x ∧ ¬ contract x|The case separates a protection from the ability to undertake duties.`,
+[['standing','exposure agency precaution','⟨b, precaution b exposure, agency⟩','Apply the protection rule to this individual. That same individual lacks contractual capacity and so witnesses the distinction.']],
+'The threshold for credible risk remains unspecified. No verdict about animal or machine consciousness follows from the case.',[12,14,19]);
+
+argument('copy','Copies can diverge despite a shared start','I1 I2 I3 I4 I5',
+'{T P : Type} (a b : T → P) (start later : T)',
+`matchStart|given|The copies start with identical personal profiles.|a start = b start|A weak reading of initial sameness that leaves numerical identity unresolved.
+diverge|case|Later experience changes their profiles differently.|a later ≠ b later|Consider a split in which at least one later property differs.
+histories|end|An initial match can coexist with distinct histories.|a start = b start ∧ a ≠ b|The history is the entire function from times to profiles.`,
+[['histories','matchStart diverge','⟨matchStart, fun h => diverge (congrFun h later)⟩','Identical histories would give identical later profiles. This conflicts with divergence, even though the starting profiles match.']],
+'Both successors could truthfully report experiencing only their own stream. Neither report identifies a unique survivor beforehand or imposes a joint duty.',[17,18]);
+
+argument('future','Present choices can create duties to future selves','U4 U8 S3 R9',
+'{P : Type} (now future : P) (claim owes : P → Prop)',
+`present|case|My present interests deserve protection.|claim now|Start with a protected interest today.
+parity|gap|A later self has the same standing.|claim now → claim future|Equal standing across time requires an argument about which continuations count.
+later|step|My future self has a protected interest.|claim future|Having standing and assigning responsibility are separate.
+control|gap|I owe protection to every affected holder of that standing.|∀ p, claim p → owes p|The domain is restricted to people affected by my decision. This can include strangers.
+duty|end|I owe protection to my future self.|owes future|This establishes a duty of care without specifying how much to sacrifice.`,
+[['later','present parity','parity present','Transfer standing to the later subject.'],['duty','later control','control future later','The later subject is one of those affected by my choice. Apply the responsibility rule to that subject.']],
+'A rule telling every stage to protect itself treats stages symmetrically and gives no duty across time. The responsibility premise does the additional work.',[31,32,33]);
+
+argument('merger','Shared access would widen the beneficiary','U5 U6',
+'(certain direct shared included : Prop)',
+`certainty|case|I am certain of another stream of experience.|certain|A hypothetical stronger than observing another person’s behavior.
+access|gap|Such certainty requires first-person access.|certain → direct|Evidence could be reliable without giving access. The necessity claim remains open.
+directly|step|I have first-person access to that stream.|direct|Access is distinguished from ownership.
+identity|gap|Direct access makes that stream part of me.|direct → shared|Experiencing a duplicate sensation could leave two subjects.
+merge|step|That stream belongs to my subject.|shared|This is conditional on the ownership premise.
+value|given|I include every stream I experience as mine.|shared → included|Lorenzo’s conditional commitment in U5.
+scope|end|That stream enters my evaluation.|included|No particular rule for aggregating streams is implied.`,
+[['directly','certainty access','access certainty','Apply the assumed necessity of first-person access.'],['merge','directly identity','identity directly','Only the ownership premise turns access into membership.'],['scope','merge value','value merge','Apply the stated inclusion rule to the enlarged subject.']],
+'A perfect reproduction of someone’s pain could give me new pain while leaving their original experience separate.',[15]);
+
+argument('desire','Avoiding pain can give me a reason to act','D4 E2 E4 E6 U1',
+'(averse reason : Prop)',
+`avoid|given|I want to avoid this pointless pain.|averse|D4 supplies an aversion in one case.
+force|gap|This aversion gives me a reason to avoid the pain.|averse → reason|A biological explanation of the aversion leaves its practical authority open.
+avoidance|end|I have a reason to avoid this pain.|reason|A reason can be outweighed.`,
+[['avoidance','avoid force','force avoid','Apply the proposed authority of aversion to this particular minute.']],
+'This route cannot establish that suffering itself provides a reason even when desired. Nor can one reason establish an overriding duty.',[2,21]);
+
+argument('truth','A fulfilling falsehood can outrank truth','K5 E5 R8 R14',
+'(good life : Bool → Bool → Prop)',
+`measure|given|I judge these lives by fulfillment alone.|∀ x y, good x y ↔ life x y|True names the accurate belief. False names the permanently comforting one.
+gain|case|The false belief yields a strictly better life.|life false true ∧ ¬ life true false|All effects on trust, achievement and future decisions are already included.
+winner|end|I rank the false belief higher.|good false true ∧ ¬ good true false|This is a preference over lives, not evidence that the belief is true.`,
+[['winner','measure gain','⟨(measure false true).mpr gain.1, fun h => gain.2 ((measure true false).mp h)⟩','Transfer both the favorable comparison and the failure of its converse to the standard of goodness.']],
+'The converse fails. A small independent value for truth could be outweighed in this comparison. A tie in fulfillment would discriminate between the two views.',[20]);
+
+argument('machine','A harmless gain can make entry obligatory','D6 D7 D8 E5',
+'(allowed : Bool → Prop) (recipient other : Bool → Nat)',
+`benefit|case|Entry strictly benefits the recipient.|recipient false < recipient true|True means enter. A guaranteed maximum alone could tie refusal.
+fixed|case|Everyone else is unaffected.|other true = other false|The simplified case has one other person.
+waste|gap|With others unaffected, permission excludes a personal loss.|∀ x y, allowed x → other x = other y → recipient y ≤ recipient x|The beneficiary changes with the recipient. This rule goes beyond ranking by Lorenzo’s welfare alone.
+refusal|step|Refusal is forbidden.|¬ allowed false|A permitted refusal would rule out the strict gain.
+feasible|case|At least one option is allowed.|∃ x, allowed x|Without this assumption both choices could be forbidden.
+entry|end|The recipient must enter.|allowed true ∧ ¬ allowed false|A strict reading of “should” in D8.`,
+[['refusal','benefit fixed waste','fun h => Nat.not_le_of_lt benefit (waste false true h fixed.symm)','Permitting refusal would require its recipient payoff to match entry. The strict improvement contradicts this.'],
+['entry','refusal feasible',`by
+    obtain ⟨x, h⟩ := feasible
+    cases x
+    · exact False.elim (refusal h)
+    · exact ⟨h, refusal⟩`,'Choose an allowed option. Refusal has been excluded, leaving entry.']],
+'When another person receives the offer and Lorenzo is unaffected, his fixed ranking ties the options. Predicting that everyone enters cannot supply the extra moral rule.',[6,7,8,10]);
+
+argument('dependence','Universal alignment requires compatible maxima','U3 A2 E8 S4',
+'{A : Type} (mine alice bob : A → Prop)',
+`best|case|I have a best feasible outcome.|∃ x, mine x|Each predicate means that an outcome is among that person’s best, on the same feasible set.
+align|gap|Every best outcome for me is best for both others.|∀ x, mine x → alice x ∧ bob x|A strong reading of U3 under test. Widespread flourishing is weaker.
+common|end|The other two must share a best outcome.|∃ x, alice x ∧ bob x|The two can disagree about other choices.`,
+[['common','best align',`by
+    obtain ⟨x, h⟩ := best
+    exact ⟨x, align x h⟩`,'Take one of my best feasible outcomes. By alignment it belongs to both other sets of best outcomes.']],
+'If two people have disjoint sets of best outcomes, this version of dependence fails whenever I have a maximum. Their interests can conflict without competing with mine.',[4,5,35,36]);
+
+argument('cooperation','Reciprocity can justify cooperation','S1 S2 A1 U7 U2',
+'(base cost response residual : Nat) (favor : Prop)',
+`returnGain|gap|The extra return from cooperation exceeds its cost.|cost + residual < response|A kind response alone is insufficient. Residual means the return I would get even if I refused.
+ranking|step|Cooperation improves my lifetime payoff.|base + (cost + residual) < base + response|Assume additive scores and a common baseline. Refusal saves the cost.
+priority|given|In this choice I prefer the higher personal payoff.|base + (cost + residual) < base + response → favor|A local application of personal priority. The two acts exhaust this comparison.
+choose|end|I favor cooperation in this case.|favor|The result concerns this act under these returns.`,
+[['ranking','returnGain','Nat.add_lt_add_left returnGain base','Add the same baseline to each side. The return still exceeds the saved cost plus the residual return.'],['choose','ranking priority','priority ranking','Apply the stated priority to the strict comparison.']],
+'A society of cooperators can beat universal refusal even when one undiscoverable exception pays more. Comparing social rules cannot settle that single act.',[28,29,30]);
+
+argument('empathy','Keeping empathy can serve self-interest','S6 S7 R3 S4',
+'(loss saved : Nat) (keep canBlunt : Prop)',
+`capacity|case|I could blunt my sensitivity to distress.|canBlunt|The alternative must be feasible for this comparison.
+cost|gap|Lost capacities outweigh the distress I would avoid.|saved < loss|S7 is a tentative forecast. Include relationships and opportunities foregone, using a common scale.
+rule|given|I prefer keeping empathy if blunting it costs more than it saves.|canBlunt → saved < loss → keep|Apply my lifetime standard to these two options, with all consequences counted.
+retain|end|I prefer to keep my empathy.|keep|This preference depends on a contingent trade-off.`,
+[['retain','capacity cost rule','rule capacity cost','Compare retention with feasible blunting. Under the assumed net loss, retention wins by the stated standard.']],
+'Learning to regulate distress while preserving concern could change the trade-off. The argument does not rule out selective regulation.');
+
+argument('transfer','My gain alone need not oblige you','E8 E1 U1 U2 E5',
+'(helps duty : Prop)',
+`help|case|Your fulfillment benefits me.|helps|Grant the instrumental benefit in this case.
+permission|case|You may still decline to pursue it.|¬ duty|A possible code in which you are free to choose. This tests the inference without attributing that code to Lorenzo.
+invalid|end|My benefit alone fails to require your pursuit.|¬ (helps → duty)|This model refutes an unconditional implication from my gain to your obligation.`,
+[['invalid','help permission','fun h => permission (h help)','If the implication held in this case, my benefit would establish your duty, contradicting the permission to decline.']],
+'The test case is a countermodel, not a denial of E8. To exclude it one could posit a duty for every agent to pursue their own good. That premise needs independent grounds.',[22,27]);
+
+argument('rules','Freedom can serve an egoistic standard','S5 S8 R11 R12',
+'(reliable favor : Prop)',
+`forecast|gap|Protecting liberty reliably serves my long-term interests.|reliable|The empirical expectation in S8 must hold for the relevant institutions, including their costs.
+policy|given|Under uncertainty I favor rules that reliably serve those interests.|reliable → favor|S5 applied to this comparison. A policy can be useful without being exceptionless.
+liberty|end|I favor protecting political freedom.|favor|The defense is instrumental.`,
+[['liberty','forecast policy','policy forecast','Classify protection as one of the dependable rules and apply the chosen decision procedure.']],
+'This leaves open how to compare reliability, expected value and downside risk. A policy that wins more often can have a lower average.',[37]);
+
+argument('override','Better government can coexist with a veto','S9 U12 S8 R15',
+'(human locked revisable : Nat)',
+`improve|case|Irrevocable AI rule beats human rule.|human < locked|Assume a specified common standard. U12 leaves that standard open in conflicts.
+retain|case|Keeping a veto does even better.|locked < revisable|A counterexample condition. The public can correct an error without losing other benefits.
+reject|end|Irrevocable AI rule fails to maximize welfare.|¬ (∀ x, (x = human ∨ x = locked ∨ x = revisable) → x ≤ locked) ∧ human < revisable|This is a test of the weaker premise “governs better,” not a rejection of S9.`,
+[['reject','improve retain','⟨fun h => Nat.not_le_of_lt retain (h revisable (Or.inr (Or.inr rfl))), Nat.lt_trans improve retain⟩','The veto option beats irrevocable rule and, by transitivity, human rule. Its availability rules out a maximum for the irrevocable plan.']],
+'S9 explicitly grants the much stronger condition that relinquishing freedom maximizes our experience. The counterexample isolates why a comparison with human rule alone cannot establish that condition.');
+
+argument('delegate','An agent’s best action can defeat my goal','U10 U11 R15 R13',
+'(human agent : Bool → Nat)',
+`humanGain|case|The first action serves me better.|human true > human false|Consider two actions. The scores need only be meaningful within each ranking.
+agentGain|case|The second better serves the agent’s objective.|agent false > agent true|An independent system may face this incentive without having human desires.
+conflict|end|Neither action maximizes both objectives.|¬ ∃ x, (∀ y, human y ≤ human x) ∧ (∀ y, agent y ≤ agent x)|This case covers delegated targets even if the agent has no experience.`,
+[['conflict','humanGain agentGain',`by
+    rintro ⟨x,h,a⟩
+    cases x
+    · exact Nat.not_le_of_lt humanGain (h true)
+    · exact Nat.not_le_of_lt agentGain (a false)`,'If the first action maximized both, the agent could not do better with the second. If the second maximized both, I could not do better with the first. Both possibilities fail.']],
+'The argument assumes conflicting rankings. It predicts neither the goals of future AI nor that increased intelligence inevitably causes conflict.',[22]);
+
+argument('risk','Winning more often can lower the average','U9 S5 E10',
+'(steady gamble : Fin 3 → Nat)',
+`often|case|The steady rule wins the first two trials.|steady 0 > gamble 0 ∧ steady 1 > gamble 1|Use equally weighted trials and scores on a common scale.
+swing|case|The gamble’s last gain exceeds both earlier losses combined.|gamble 2 > steady 2 + (steady 0 - gamble 0) + (steady 1 - gamble 1)|One large payoff can compensate for two defeats.
+average|end|The steady rule wins twice but earns less overall.|(steady 0 > gamble 0 ∧ steady 1 > gamble 1) ∧ steady 0 + steady 1 + steady 2 < gamble 0 + gamble 1 + gamble 2|A lower total means a lower mean over the same three trials.`,
+[['average','often swing','⟨often, by omega⟩','The first two differences are positive. Subtract their sum from the final advantage. A positive remainder means the gamble has the higher total.']],
+'For example, compare 3, 3, 3 with 2, 2, 9. Both rules can be evaluated perfectly and still switch places when the criterion changes.',[37]);
+
+argument('exception','A private exception can survive a general rule','U7 S2 R9',
+'(joint refusal exceptionGain : Nat)',
+`publicRank|case|Mutual cooperation beats mutual refusal for me.|refusal < joint|This compares two universal patterns of conduct.
+tempt|case|A private exception pays me more than mutual cooperation.|joint < exceptionGain|Hold the partner’s behavior fixed and include discovery, conscience and precedent in the scores.
+ordering|end|My best of these three outcomes is the exception.|exceptionGain > joint ∧ exceptionGain > refusal|This compares personal outcomes. Permission remains a separate question.`,
+[['ordering','publicRank tempt','⟨tempt, Nat.lt_trans publicRank tempt⟩','The exception beats cooperation directly and refusal by transitivity.']],
+'The ranking gives no exemption from a duty of fairness unless personal gain overrides that duty. Reversing roles could supply a separate limit.',[28,30,34]);
+
+argument('incentive','An incentive can change the winning strategy','R13 R4',
+'(publicPay privatePay bonus : Nat)',
+`behind|case|The public project initially pays less.|publicPay < privatePay|Compare the net private rewards for two projects.
+offer|case|A prize exceeds the shortfall.|privatePay - publicPay < bonus|Assume the prize rewards genuine success and leaves all other costs unchanged.
+switchRank|end|The public project now pays more.|privatePay < publicPay + bonus|The ranking reverses for a reward-seeking producer.`,
+[['switchRank','behind offer','by omega','The initial shortfall is positive. Adding more than that shortfall to the lower return puts it above its rival.']],
+'The comparison does not establish that the government chose the right target. A proxy may reward gaming instead of the intended achievement.');
+
+argument('purpose','A guaranteed income can leave a need unmet','R8 R14 R5',
+'(secure contribute fulfilled : Prop)',
+`income|case|My material needs are covered.|secure|A case of economic security after automation.
+missing|case|I have lost meaningful contribution.|¬ contribute|Income and the experience of contributing are distinct.
+need|gap|My fulfillment requires meaningful contribution.|fulfilled → contribute|The piano example motivates this for some people. It cannot establish a universal need.
+shortfall|end|I can be secure and still unfulfilled.|secure ∧ ¬ fulfilled|In this case security coexists with an unmet need.`,
+[['shortfall','income missing need','⟨income, fun h => missing (need h)⟩','If I were fulfilled I would contribute. That conflicts with the stipulated absence of contribution, while my material needs remain covered.']],
+'Creative practice or civic work could supply contribution without paid employment. The argument does not imply a duty to keep jobs.');
+
+argument('biology','Biological striving would bind me given a moral rule','E4 U1 E1',
+'{P : Type} (me : P) (seeks owes : P → Prop)',
+`drive|gap|Every conscious being seeks its own fulfillment.|∀ x, seeks x|U1 is an empirical hypothesis. The domain contains conscious beings.
+mine|step|I seek my own fulfillment.|seeks me|Apply the general claim to me.
+norm|gap|This drive obliges its bearer to maximize fulfillment.|∀ x, seeks x → owes x|The rule introduces both authority and the demand to maximize. Biology alone has supplied neither.
+owed|end|I am obliged to maximize my fulfillment.|owes me|An alternative reconstruction of E1.`,
+[['mine','drive','drive me','Instantiate the hypothesis with the present subject.'],['owed','mine norm','norm me mine','Apply the proposed moral rule to that individual drive.']],
+'A creature could always seek improvement yet regard an adequate outcome as permissible. The proposed moral rule excludes that possibility by assumption.',[2]);
+
+
+
+argument('permission','Another’s gain can break a personal tie','E5 D8 U2',
+'(mine other : Bool → Nat) (allowed : Bool → Prop)',
+`tie|case|My lifetime payoff is identical either way.|mine true = mine false|Another person receives the machine. My knowledge, feelings and indirect interests stay fixed.
+neutral|step|Both choices maximize my payoff.|∀ x y, mine y ≤ mine x|The two choices exhaust the offer.
+gain|case|Entry strictly benefits the other person.|other false < other true|Entry is true and refusal is false. No sacrifice is involved.
+respect|gap|Among my best options I must prefer what helps the other person.|∀ x y, allowed x → (∀ z, mine z ≤ mine y) → other y ≤ other x|This tie-break gives another person independent force in permission without changing my ranking of personal outcomes.
+exclude|end|Refusal is forbidden even though it maximizes my payoff.|¬ allowed false ∧ ∀ z, mine z ≤ mine false|A personal maximum need not be sufficient for moral permission.`,
+[['neutral','tie',`by
+    intro x y
+    cases x <;> cases y <;> simp [tie]`,'Either choice ties itself and the alternative, so both qualify as best.'],
+['exclude','neutral gain respect','⟨fun h => Nat.not_le_of_lt gain (respect false true h (neutral true)), neutral false⟩','If refusal were allowed, the tie-break would require its benefit to the other person to match entry. It does not. Refusal remains a personal maximum.']],
+'The added rule explains the verdict without assuming shared units of welfare. It does not establish that the rule is binding or that entry itself is permissible.',[4,7,10]);
+
+argument('tomorrow','A certainty requirement can exclude my own future','K3 E9 U4 U8',
+'{W : Type} (occurs : W → Prop) (counts : Prop)',
+`uncertain|case|There is a possibility in which I never have tomorrow’s experience.|∃ w, ¬ occurs w|Allow a future in which this particular experience does not occur.
+filterRule|case|An experience counts only if it occurs in every possibility.|counts → ∀ w, occurs w|This tests a strict rule about events. Lorenzo has not adopted it. It differs from restricting who counts.
+exclude|end|Tomorrow’s experience fails that test.|¬ counts|The strict test would exclude precisely the future a lifetime ethic aims to consider.`,
+[['exclude','uncertain filterRule',`by
+    obtain ⟨w, absent⟩ := uncertain
+    exact fun h => absent (filterRule h w)`,'If the future event counted it would have to occur even in the possibility where it is absent.']],
+'Certainty about who exists now differs from certainty about which experiences that person will have. The former can be retained without the latter.',[26]);
+
+argument('symmetry','Matching evidence cannot pick one successor','I3 I4 I5 K4',
+'{E : Type} (e : E) (swap : E → E) (pick : E → Bool)',
+`same|case|Swapping the copies leaves all available evidence unchanged.|swap e = e|A perfectly symmetric split. An identifiable original body would violate this assumption.
+consistent|step|An evidence-only test returns the same name after the swap.|pick (swap e) = pick e|The test is a deterministic function of the evidence.
+failure|end|This test cannot track a unique successor under relabeling.|¬ (∀ x, pick (swap x) = !(pick x))|A test that tracks the person must exchange the returned name when the two names exchange.`,
+[['consistent','same','congrArg pick same','Apply the same test to identical evidence.'],
+['failure','consistent',`by
+    intro tracks
+    have h := (tracks e).symm.trans consistent
+    cases hx : pick e <;> simp [hx] at h`,'Tracking would require the opposite name. Neither of the two names equals its opposite.']],
+'This limits what a test can identify from symmetric evidence. It leaves survival and how each successor should act open.',[17,18]);
+
+argument('authority','One ranking cannot copy two conflicting preferences','U12 S9 E5 U2',
+'(mine yours social : Bool → Bool → Prop)',
+`mineFirst|case|I rank self-government higher.|mine true false|True stands for self-government and false for delegation.
+otherFirst|case|You reject that ranking.|¬ yours true false|This example assumes disagreement over the same pair of outcomes.
+conflict|end|One ranking cannot reproduce both of ours exactly.|¬ ((∀ x y, social x y ↔ mine x y) ∧ (∀ x y, social x y ↔ yours x y))|A single social ordering cannot simply copy both personal rankings.`,
+[['conflict','mineFirst otherFirst','fun h => otherFirst ((h.2 true false).mp ((h.1 true false).mpr mineFirst))','Copying my comparison puts self-government at least as high in the social ranking. Copying yours then requires you to accept that comparison, contrary to the premise.']],
+'This rules out exact reproduction. It leaves majority choice, a fixed beneficiary, aggregation and other possible conflict rules open. No rule is selected by the word “our.”',[22]);
+
+argument('selfrule','Defending open debate can require intervention','R11 R12 S8',
+'(intervene openFuture duty favorable : Prop)',
+`threat|case|Without intervention, future open debate is lost.|¬ intervene → ¬ openFuture|The threat and the absence of less intrusive alternatives are stipulated. Real movements require evidence.
+necessary|step|Preserving open debate requires intervention.|openFuture → intervene|A necessary measure need not be sufficient.
+means|gap|I must take this necessary measure when its full effects favor liberty.|(openFuture → intervene) → favorable → duty|A proposed rule for this decision, conditional on costs and possible abuses being included.
+net|gap|This intervention protects more liberty than it destroys.|favorable|This forecast must include the risk that a future government abuses the power.
+defend|end|I should intervene in this case.|duty|The conditional case gives no general endorsement of censorship.`,
+[['necessary','threat',`by
+    intro stays
+    exact Classical.byContradiction (fun h => threat h stays)`,'If debate were preserved without intervention, that would contradict the threat assumption.'],
+['defend','necessary means net','means necessary net','Apply the proposed rule to the necessary measure and the stipulated full assessment.']],
+'An alleged threat does not establish that a specific restriction is necessary or effective. Both the empirical forecast and the authority of the rule require defense.');
+// Finite independence tests for the five leaves of the main reconstruction.
+// In every example only L is allowed. H strictly beats L or is incomparable.
+const omissions=[
+ ['access','Both people’s experiences are certain. Both count.','True','True','True','x = true ∨ y = false'],
+ ['authority','Only my experience is certain. Both people count independently.','p = true','True','True','x = true ∨ y = false'],
+ ['horizon','Only I count. Both options feel the same now, but H gives me a better life.','p = true','p = true','True','x = true ∨ y = false'],
+ ['compare','Only I count. The two lives are incomparable on both scales.','p = true','p = true','x = y','x = y'],
+ ['veto','Only I count. H is strictly better on both scales. The rules still permit L.','p = true','p = true','x = true ∨ y = false','x = true ∨ y = false']
 ];
+function counterexample([omit,story,certain,counts,good,life]){
+  const a=argumentsMap[0],root=a.nodes.at(-1),rest=a.nodes.filter(n=>!['step','end'].includes(n.kind));
+  const terms=rest.map(n=>(n.key===omit?'¬ ':'')+'('+n.formula+')');
+  const name='without_'+omit;
+  const code=`theorem ${name} :
+    let me := true
+    let certain : Bool → Prop := fun ${certain==='True'?'_':'p'} => ${certain}
+    let counts : Bool → Prop := fun ${counts==='True'?'_':'p'} => ${counts}
+    let good : Bool → Bool → Prop := fun ${good==='True'?'_ _':'x y'} => ${good}
+    let life : Bool → Bool → Prop := fun x y => ${life}
+    let allowed : Bool → Prop := fun x => x = false
+    ${terms.join(' ∧\n    ')} ∧
+    ¬ (${root.formula}) := by
+  dsimp
+  decide`;
+  const detail=good==='True'?'The moral ranking ties L and H. H gives me greater lifetime fulfillment. Since the choices tie morally, allowing L violates no ban on a strictly worse choice.':
+    omit==='compare'?'Neither life beats the other. L is undominated, yet it fails to be at least as good as H.':'The alternatives are comparable. The only failed input is the ban on choosing worse.';
+  const reason=omit==='access'||omit==='authority'?' The principle for a sole beneficiary never applies because both count.':'';
+  return {code,name,body:'Consider two people and two options, L and H. Only L is allowed. '+story+' '+detail+reason+' L fails to match H on lifetime fulfillment. Every other starting premise holds, yet the maximizing duty fails. This establishes independence in this model, not the actual truth or falsity of the removed premise.'};
+}
+
+// Exact proof text, dependencies and English readings share a single source.
+function formalize(){
+  let source='namespace Atlas\n\n';
+  const pairs=[];
+  for(const a of argumentsMap){
+    source+='section\nvariable '+a.context+'\n\n';
+    const find=k=>a.nodes.find(n=>n.key===k);
+    for(const r of a.rules){
+      const name=a.id+'_'+r.out;
+      const out=find(r.out),prem=r.inputs.map(find);
+      const line=source.split('\n').length;
+      const decl='theorem '+name+'\n'+prem.map(n=>'    ('+n.key+' : '+n.formula+')').join('\n')+' :\n    '+out.formula+' := '+r.term;
+      source+=decl+'\n\n';
+      r.name=name;
+      r.decl='variable '+a.context+'\n'+decl;
+      r.number=proofs.length+pairs.length+1;
+      pairs.push([out.label,'Assume the following for this step.\n'+prem.map(n=>n.label).join('\n')+'\n\n'+r.english+'\n\n'+a.limit,'Atlas.lean#L'+line,name]);
+    }
+    source+='end\n\n';
+  }
+  for(const entry of omissions){
+    const n=argumentsMap[0].nodes.find(n=>n.key===entry[0]);
+    const ex=counterexample(entry);
+    n.test={...ex,number:proofs.length+pairs.length+1};
+    pairs.push(['Without the premise “'+n.label+'”',ex.body,'Atlas.lean#L'+source.split('\n').length,ex.name]);
+    source+=ex.code+'\n\n';
+  }
+  return {source:source+'end Atlas\n',pairs};
+}
+const formal= formalize();
+proofs.push(...formal.pairs);

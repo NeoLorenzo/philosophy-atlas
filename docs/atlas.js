@@ -2,8 +2,6 @@
 const $=id=>document.getElementById(id);
 const github='https://github.com/NeoLorenzo/philosophy-atlas';
 const pad=i=>String(i).padStart(2,'0');
-const edges=[[0,1],[0,2],[0,3],[0,4],[0,6],[0,7],[0,8],[1,2],[1,3],[2,4],[2,3],[3,9],[3,8],[4,5],[4,6],[5,6],[5,14],[6,14],[6,7],[6,10],[7,10],[7,8],[7,12],[8,9],[8,11],[8,12],[9,11],[10,14],[10,13],[11,12],[12,13],[7,13]];
-const related=i=>edges.filter(e=>e.includes(i)).map(e=>e.find(n=>n!==i));
 function claim(c){
  const [id,r,status,body]=c;
  const level=r==='N/A'?'':(' · '+r.replace('~','Estimated '));
@@ -17,163 +15,159 @@ function proof(i){
 
 
 const space=$('space'),reader=$('reader'),article=reader.querySelector('article');
-const positions=new Map(),W=274,H=132,X=344,Y=194;
-const width=16.5*X,height=13.5*Y;
-const labels={support:'Supports',gap:'Open argument · missing premise',test:'Challenges'};
-const topic=key=>chapters.findIndex(c=>c[4].split(' ').includes(key));
-const title=key=>propositions.find(n=>n[0]===key)[2];
-const paths=$('paths'),mini=$('mini');
-const spine=['K1','K3','E9','E5','E1'];
-paths.style.width=width+'px';
-paths.style.height=height+'px';
-mini.setAttribute('viewBox','0 0 '+width+' '+height);
-propositions.forEach(([key,status,line,col,row,short])=>{
-  const x=(col+8.45)*X,y=(row+5.25)*Y;
-  positions.set(key,[x,y]);
-  const el=document.createElement('button');
-  el.id='idea'+key;
-  const item=claims.find(c=>c[0]===key);
-  const role=status||item[2];
-  const kind=spine.includes(key)?'spine':links.filter(([a,b])=>a===key||b===key).length>2?'hub':'leaf';
-  el.className='node '+kind;
-  if(['E1','K1'].includes(key))el.classList.add('core');
-  else if(/open|missing|candidate|question|doubt/i.test(role)||item[1]==='Open')el.classList.add('gap');
-  else if(['U7','S9','S7','I3'].includes(key))el.classList.add('test');
-  el.style.left=x+'px';
-  el.style.top=y+'px';
-  el.innerHTML=`<small><b>${key}</b> <span>${role}</span></small><strong>${line}</strong><em>${short}</em>`;
-  el.setAttribute('aria-label',key+' · '+line);
-  el.onclick=()=>openIdea(topic(key),null,key);
-  el.onfocus=()=>{
-    if(el.matches(':focus-visible')){
-      const r=el.getBoundingClientRect();
-      if(r.left<0||r.right>space.clientWidth||r.top<space.offsetTop||r.bottom>innerHeight) center(key);
-    }
-  };
-  $('field').append(el);
-});
-for(const [a,b,type,why] of links){
-  const [x,y]=positions.get(a),[u,v]=positions.get(b);
-  const dx=Math.sign(u-x),dy=Math.sign(v-y);
-  const vertical=Math.abs(u-x)<X*.98;
-  const ax=vertical?0:dx,ay=vertical?dy:0;
-  const off=vertical?dx*52:dy*24;
-  const port=(k,other,base)=>{
-    const peers=links.filter(([l,r])=>{
-      if(l!==k&&r!==k)return false;
-      const [cx,cy]=positions.get(k),[ox,oy]=positions.get(l===k?r:l);
-      return (Math.abs(ox-cx)<X*.98)===vertical &&
-        Math.sign(vertical?oy-cy:ox-cx)===(k===a?1:-1)*(vertical?dy:dx);
-    }).map(([l,r])=>l===k?r:l);
-    if(peers.length<2)return base;
-    const axis=vertical?0:1;
-    peers.sort((l,r)=>positions.get(l)[axis]-positions.get(r)[axis]);
-    return (peers.indexOf(other)/(peers.length-1)-.5)*(vertical?130:76);
-  };
-  const out=port(a,b,off),into=port(b,a,-off);
-  const sx=x+ax*W/2+(vertical?out:0),sy=y+ay*H/2+(vertical?0:out);
-  const ex=u-ax*(W/2+5)+(vertical?into:0),ey=v-ay*(H/2+5)+(vertical?0:into);
-  const bend=.52*Math.abs(vertical?ey-sy:ex-sx);
-  const d=`M${sx} ${sy} C${sx+ax*bend} ${sy+ay*bend} ${ex-ax*bend} ${ey-ay*bend} ${ex} ${ey}`;
-  const angle=ay?ay*90:ax>0?0:180;
-  paths.insertAdjacentHTML('beforeend',`<g class="${type}" data-a="${a}" data-b="${b}"><path d="${d}"/><path transform="translate(${ex} ${ey}) rotate(${angle})" d="M-10 -5L0 0L-10 5"/><path class="target" d="${d}"/></g>`);
-  const g=paths.lastElementChild;
-  const hit=document.createElement('button');
-  hit.className='arrow '+type;
-  hit.style.left=(sx+ex)/2+'px';
-  hit.style.top=(sy+ey)/2+'px';
-  const prompt={K3:'Why value certainty?',E9:'Why a whole life?',E5:'Why maximize?'};
-  if(spine.includes(b)&&prompt[a])hit.innerHTML='<span>'+prompt[a]+'</span>';
-  hit.title=why;
-  hit.setAttribute('aria-label',a+' → '+b+' · '+labels[type]+' · '+why);
-  hit.onclick=g.onclick=()=>{
-    openIdea(topic(b),null,b);
-    article.scrollTop=$('edge'+a+b).offsetTop-72;
-  };
-  hit.onfocus=()=>{
-    if(hit.matches(':focus-visible')&&reader.hidden)center(b);
-  };
-  $('field').append(hit);
-  mini.insertAdjacentHTML('beforeend',`<path d="M${x} ${y} L${u} ${v}"/>`);
-}
-for(const [key,[x,y]] of positions){
-  mini.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${spine.includes(key)?68:46}"/>`);
-}
-mini.insertAdjacentHTML('beforeend','<rect id="viewport"/>');
-mini.onclick=e=>{
-  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(mini.getScreenCTM().inverse());
-  closeIdea();
-  const dist=([k,[x,y]])=>Math.hypot(point.x-x,point.y-y);
-  center([...positions].sort((a,b)=>dist(a)-dist(b))[0][0]);
-};
-function focusGraph(key){
-  const near=new Set([key]);
-  paths.querySelectorAll('g').forEach(g=>{
-    const {a,b}=g.dataset;
-    const active=[a,b].includes(key);
-    if(active){near.add(a);near.add(b)}
-    g.classList.toggle('active',active);
-    g.classList.toggle('dim',!!key&&!active);
-  });
-  for(const id of positions.keys())$('idea'+id).classList.toggle('dim',!!key&&!near.has(id));
-}
-function explain(key){
-  const item=claims.find(c=>c[0]===key);
-  const adjacent=links.filter(([a,b])=>a===key||b===key);
-  return `<h2>${title(key)}</h2>${claim(item)}
-    ${adjacent.map(([a,b,type,why,n])=>{
-      const other=a===key?b:a;
-      return `<section id="edge${a}${b}" class="${type}"><b>${a} → ${b} · ${labels[type]}</b>
-        <button data-node="${other}">${other} · ${title(other)} ↗</button><p>${why}</p>${n?'<small>Related proof under its stated assumptions</small>'+proof(n-1):''}</section>`;
-    }).join('')}
-    <button id="evidence">Jump to the supporting material ↓</button><h3>Full argument</h3>`;
-}
-let z=1,tx=0,ty=0,selected=null,saved;
+const search=$('search'),results=$('results'),field=$('field');
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const labels={given:'Premise',case:'Suppose',gap:'Unestablished',recon:'Reconstruction',step:'Intermediate result',end:'Conclusion'};
 const narrow=()=>innerWidth<=720;
+const W=244,H=104,X=332,Y=128;
+const layout=[
+  'appearance','subject','copy','merger','standing','symmetry',
+  'prediction','truth','future','dependence','transfer','tomorrow',
+  'freedom','desire','obligation','biology','machine','permission',
+  'justice','rules','risk','cooperation','exception','selfrule',
+  'override','delegate','incentive','empathy','purpose','authority'
+].map(id=>argumentsMap.find(a=>a.id===id));
+const disabled=new Set();
+let tx=0,ty=0,z=1,current=argumentsMap[0],selected,saved,whole=false;
+const key=(a,n)=>a.id+'-'+n.key;
+const find=(a,k)=>a.nodes.find(n=>n.key===k);
+const inputs=(a,n)=>n.rule?n.rule.inputs.map(k=>find(a,k)):[];
+const dependencies=(a,n)=>n.rule?inputs(a,n).flatMap(p=>dependencies(a,p)):[n];
+let CW,CH,mobile;
+function build(){
+  field.replaceChildren();
+  mobile=narrow();
+  CW=mobile?1180:1490;CH=mobile?920:820;
+  layout.forEach(arrange);
+}
+function arrange(a,i){
+  const cols=mobile?3:6;
+  a.x=(i%cols-(cols-1)/2)*CW;a.y=(Math.floor(i/cols)-(mobile?4.5:2))*CH;
+  a.root=a.nodes.at(-1);
+  a.rules.forEach(r=>find(a,r.out).rule=r);
+  let row=0,depth=0;
+  function place(n,d){
+    const pre=inputs(a,n);
+    depth=Math.max(depth,d);
+    n.x=-d*X;
+    pre.forEach(p=>place(p,d+1));
+    n.y=pre.length?(pre[0].y+pre.at(-1).y)/2:row++*Y;
+  }
+  place(a.root,0);
+  a.w=depth*X+W;a.h=(row-1)*Y+H;
+  const group=document.createElement('div');
+  group.className='tree';
+  group.style.left=a.x+'px'; group.style.top=a.y+'px';
+  a.el=group;
+  field.append(group);
+  const title=document.createElement('button');
+  title.className='summary';
+  title.textContent=a.summary;
+  title.onclick=()=>frame(a);
+  group.append(title);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','lines');
+  group.append(svg);
+  const icon=svg.cloneNode(false);
+  icon.setAttribute('class','icon');
+  group.append(icon);
+  for(const n of a.nodes){
+    const x=(n.x+depth*X/2)*.79,y=(n.y-(row-1)*Y/2)*.46;
+    for(const p of inputs(a,n)){
+      const u=(p.x+depth*X/2)*.79,v=(p.y-(row-1)*Y/2)*.46;
+      icon.insertAdjacentHTML('beforeend',`<path d="M${u} ${v}L${x} ${y}"/>`);
+    }
+    icon.insertAdjacentHTML('beforeend',`<circle class="${n.kind}" cx="${x}" cy="${y}" r="22"/>`);
+  }
+  if(mobile){a.w=382;a.h=a.nodes.length*86}
+  let idx=0;
+  a.nodes.forEach(n=>{
+    n.x+=depth*X/2;n.y-=(row-1)*Y/2;
+    if(mobile){n.x=34;n.y=(idx++-(a.nodes.length-1)/2)*86}
+    const b=document.createElement('button');
+    b.className='node '+n.kind;
+    b.style.left=n.x+'px';b.style.top=n.y+'px';
+    b.innerHTML='<small>'+labels[n.kind]+'</small><span>'+n.label+'</span>';
+    b.onclick=()=>inspect(a,n);
+    b.onfocus=()=>{if(b.matches(':focus-visible')&&reader.hidden&&!whole&&current!==a)frame(a)};
+    n.el=b;
+    group.append(b);
+  });
+  for(const n of a.nodes.filter(n=>n.rule)){
+    const pre=inputs(a,n),end=mobile?-115:n.x-W/2,x=mobile?end-23-20*a.rules.indexOf(n.rule):end-43;
+    for(const p of pre){
+      const start=mobile?-115:p.x+W/2,turn=Math.sign(n.y-p.y);
+      const bend=mobile?'H'+x+'V'+n.y:turn?'H'+(x-12)+' Q'+x+' '+p.y+' '+x+' '+(p.y+12*turn)+' V'+n.y:'H'+x;
+      svg.insertAdjacentHTML('beforeend',`<path class="${p.kind}" d="M${start} ${p.y}${bend}"/>`);
+      p.path=svg.lastElementChild;
+    }
+    svg.insertAdjacentHTML('beforeend',`<path d="M${x} ${n.y}H${end-5}m-7 -5 7 5 -7 5"/>`);
+    const join=document.createElement('button');
+    join.className='join';
+    join.textContent=pre.length>1?'∧':'→';
+    join.title=pre.length>1?'All inputs are required for this step':'Apply this step';
+    join.setAttribute('aria-label','Inspect inference to '+n.label);
+    join.style.left=x+'px';join.style.top=n.y+'px';
+    join.onclick=()=>inspect(a,n);
+    group.append(join);
+  }
+  update(a);
+}
+function update(a){
+  for(const n of a.nodes){
+    const off=disabled.has(key(a,n));
+    const blocked=dependencies(a,n).some(p=>disabled.has(key(a,p)));
+    n.el.classList.toggle('off',off);
+    n.el.classList.toggle('blocked',!off&&blocked);
+    n.el.firstChild.textContent=off?'Removed':blocked?'Step unavailable':labels[n.kind];
+    n.path?.classList.toggle('mutedLine',blocked);
+  }
+}
 function paint(){
-  space.classList.toggle('detail',z>=.68);
-  space.classList.toggle('overview',z<.51);
-  const box=$('viewport');
-  box.setAttribute('x',-tx/z);
-  box.setAttribute('y',-ty/z);
-  box.setAttribute('width',space.clientWidth/z);
-  box.setAttribute('height',space.clientHeight/z);
-  $('field').style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
+  whole=z<(mobile?.43:.32);
+  space.classList.toggle('whole',whole);
+  for(const a of layout)a.el.classList.toggle('origin',whole&&a===current);
+  field.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';
   $('scale').textContent=Math.round(z*100)+'%';
-  space.style.backgroundPosition=tx+'px '+ty+'px';
+  $('count').textContent=whole?'All 30':pad(layout.indexOf(current)+1)+' / 30';
+  $('reset').hidden=!disabled.size;
+  if(reader.hidden&&!whole){
+    const cx=(space.clientWidth/2-tx)/z,cy=(space.clientHeight/2-ty)/z;
+    const near=layout.find(a=>Math.abs(a.x-cx)<CW/2&&Math.abs(a.y-cy)<CH/2);
+    if(near&&near!==current){current=near;$('count').textContent=pad(layout.indexOf(current)+1)+' / 30'}
+  }
 }
-function fit(w=space.clientWidth){
-  const h=space.clientHeight-66;
-  z=Math.min((w-32)/width,(h-20)/height,1.55);
-  tx=(w-width*z)/2;ty=(h-height*z)/2+6;
-  paint();
-}
-function home(){
+function frame(a){
   closeIdea();
-  const h=space.clientHeight-70;
-  const [x,y]=positions.get('E9');
-  z=Math.min(1.12,(space.clientWidth-24)/W,Math.max(.69,(h-18)/(Y*4+H)));
-  tx=space.clientWidth/2-x*z;
-  ty=h/2-y*z+(innerWidth<=820?18:0);
+
+  current=a;
+  const w=space.clientWidth,h=space.clientHeight;
+  z=Math.min(1.17,(w-88)/a.w,(h-72)/a.h,w/CW*1.35,h/CH*1.35);
+  if(mobile)z=Math.max(.46,Math.min((w-10)/a.w,(h-10)/a.h,1.12));
+  z=Math.max(.33,Math.min(z,1.15));
+  tx=w/2-a.x*z;ty=h/2-a.y*z;
   paint();
 }
-$('home').onclick=home;
-function center(key){
-  const [x,y]=positions.get(key);
-  const w=space.clientWidth-(narrow()?0:reader.offsetWidth);
-  const h=narrow()&&!reader.hidden?reader.offsetTop-space.offsetTop-28:space.clientHeight-60;
-  z=Math.min(Math.max(z,.93),(w-24)/W,Math.max(.4,(h-12)/H));
-  tx=w/2-x*z;ty=h/2-y*z+(narrow()&&!reader.hidden?28:0);
+function fit(){
+  closeIdea();
+  const w=space.clientWidth,h=space.clientHeight;
+  z=mobile?Math.min(.4,(w-8)/(CW*3),(h-10)/(CH*10)):Math.min(.3,(w-18)/(CW*6),(h-10)/(CH*5));
+  tx=w/2;ty=h/2;
   paint();
 }
-function zoom(f,x=(space.clientWidth-(narrow()?0:reader.offsetWidth))/2,y=(space.clientHeight-60)/2){
-  const next=Math.max(.042,Math.min(3,z*f));
+function zoom(f,x=space.clientWidth/2,y=space.clientHeight/2){
+  const next=Math.max(.04,Math.min(2.2,z*f));
   tx=x-(x-tx)*next/z;ty=y-(y-ty)*next/z;z=next;
   paint();
 }
 $('minus').onclick=()=>zoom(.8);
 $('plus').onclick=()=>zoom(1.25);
-$('fit').onclick=()=>{closeIdea();fit()};
+$('fit').onclick=fit;
+$('home').onclick=()=>frame(argumentsMap[0]);
+$('prev').onclick=()=>frame(layout[(layout.indexOf(current)+29)%30]);
+$('next').onclick=()=>frame(layout[(layout.indexOf(current)+1)%30]);
+$('reset').onclick=()=>{disabled.clear();layout.forEach(update);paint();if(selected)inspect(...selected)};
+build();
 space.onwheel=e=>{
   e.preventDefault();
   zoom(Math.exp(-e.deltaY*(e.deltaMode?.04:.002)),e.clientX,e.clientY-space.offsetTop);
@@ -204,96 +198,140 @@ space.onpointermove=e=>{
 space.onpointerup=space.onpointercancel=e=>pointers.delete(e.pointerId);
 space.addEventListener('click',e=>{
   if(moved&&e.detail)e.stopPropagation();
-  else if(!e.target.closest('button,g'))closeIdea();
+  else if(!e.target.closest('button'))closeIdea();
 },true);
 
 
-const search=$('search'),results=$('results');
-
-function openIdea(i,target,key){
-  key=key||target?.replace('claim','');
-  if(!positions.has(key))key=chapters[i][4].split(' ').find(k=>positions.has(k));
+function show(a,n,heading,html){
   results.hidden=true;
-  if(reader.hidden)saved=[tx,ty,z];
-  if(selected)$('idea'+selected).removeAttribute('aria-expanded');
-  selected=key;
-  if(key)$('idea'+key).setAttribute('aria-expanded','true');
-  focusGraph(key);
-  const c=chapters[i];
-  $('current').textContent=c[0];
-  const ids=c[4].split(' '),nums=c[5].split(' ');
-  article.innerHTML=`${key&&!target?explain(key):''}<h2>${c[6]}</h2><p class="question">${c[7]}</p>
-    ${c.slice(8,-1).map(t=>'<p>'+t+'</p>').join('')}
-    <div class="prompt"><b>Open question</b><p>${c.at(-1)}</p></div>
-    <h3 id="evidenceList">Claims · ${ids.length}</h3>
-    <p class="muted">Conviction describes how strongly Lorenzo holds a view. Estimated ratings are interpretations. Reconstructions await confirmation.</p>
-    ${ids.map(id=>'<div id="claim'+id+'">'+claim(claims.find(a=>a[0]===id))+'</div>').join('')}
-    <h3>Proofs · ${nums.length}</h3>
-    <p class="muted">Lean verifies the reasoning under the stated assumptions. The assumptions remain open to challenge. A best choice ranks at least as high as every alternative, including ties.</p>
-    ${nums.map(n=>'<div id="proof'+n+'">'+proof(n-1)+'</div>').join('')}
-    <h3>Connected ideas</h3>
-    ${related(i).map(j=>'<button data-idea="'+j+'">'+chapters[j][0]+' →</button>').join('')}
-    <p><a class="muted" href="${github}" target="_blank" rel="noopener">NeoLorenzo · GitHub ↗</a></p>`;
-  article.querySelectorAll('a').forEach(a=>a.target='_blank');
+  if(reader.hidden)saved=[tx,ty,z,current];
+  document.querySelectorAll('.selected').forEach(b=>b.classList.remove('selected'));
   reader.hidden=false;
-  if(key){
-    center(key);
+  selected=n?[a,n]:null;
+  if(n){
+    current=a;
+    n.el.classList.add('selected');
+    const w=space.clientWidth-(narrow()?0:reader.offsetWidth);
+    const h=narrow()?reader.offsetTop-space.offsetTop:space.clientHeight;
+    z=Math.max(.65,Math.min(1.12,(w-32)/(mobile?300:W),(h-18)/H));
+    const full=Math.min((w-32)/a.w,(h-20)/a.h,1.12);
+    if(!mobile&&full>=.58){
+      z=full;tx=w/2-a.x*z;ty=h/2-a.y*z;
+    }else{
+      tx=w/2-(a.x+n.x)*z;ty=h/2-(a.y+n.y)*z;
+    }
   }
-  $('close').focus({preventScroll:true});
+  $('current').textContent=heading;
+  article.innerHTML=html;
+  article.querySelectorAll('a').forEach(b=>b.target='_blank');
   article.scrollTop=0;
-  if(target&&target!=="essay"){
-    const block=$(target);
-    const details=block.querySelector('details');
-    if(details)details.open=true;
-    article.scrollTop=block.offsetTop-76;
-  }
+  $('close').focus({preventScroll:true});
+  paint();
 }
-article.onclick=e=>{
-  const key=e.target.dataset.node;
-  if(key)return openIdea(topic(key),null,key);
-  if(e.target.id==='evidence')article.scrollTop=$('evidenceList').offsetTop-72;
-  const id=e.target.dataset.idea;
-  if(id)openIdea(Number(id),"essay");
-};
 function closeIdea(){
   if(reader.hidden)return;
   reader.hidden=true;
-  const el=$('idea'+selected);
-  el?.removeAttribute('aria-expanded');
-  focusGraph(null);
+  selected?.[1].el.classList.remove('selected');
   selected=null;
-  el?.focus({preventScroll:true});
-  [tx,ty,z]=saved;
+  [tx,ty,z,current]=saved;
   paint();
 }
 $('close').onclick=closeIdea;
-const index=chapters.map((c,i)=>['Essay',c[0],i,'essay',c.slice(6).join(' ')]);
-for(const [items,type,k] of [[claims,'Claim',4],[proofs,'Proof',5]]){
-  items.forEach((v,j)=>{
-    const key=k===4?v[0]:String(j+1);
-    const i=chapters.findIndex(c=>c[k].split(' ').includes(key));
-    index.push([type+' '+key,k===4?v[3]:v[0],i,type.toLowerCase()+key,v.join(' ')+(k===4&&positions.has(key)?' '+title(key):'')]);
-  });
+function stepButton(a,n){
+  return `<button class="row ${n.kind}" data-step="${key(a,n)}"><small>${disabled.has(key(a,n))?'Removed':labels[n.kind]}</small>${n.label}</button>`;
 }
-function find(){
-  const q=search.value.trim().toLowerCase().replace(/^essays$/,"essay").replace(/^proofs$/, "proof").replace(/^claims$/, "claim");
-  const matches=index.filter(([kind,title,i,id,body])=>
-    (["claim","proof","essay"].includes(q)?kind.toLowerCase().startsWith(q):[kind,title,chapters[i][0],body].join(' ').toLowerCase().includes(q)));
-  matches.sort((a,b)=>Number(b[3]==='claim'+q.toUpperCase())-Number(a[3]==='claim'+q.toUpperCase()));
-  results.replaceChildren();
-  if(!matches.length)results.textContent='No matches. Try a topic or claim ID.';
-  for(const [kind,title,i,target] of matches){
-    const b=document.createElement('button');
-    const label=document.createElement('small');
-    label.textContent=kind+(target?' · '+chapters[i][0]:'');
-    b.append(label,title);
-    b.onclick=()=>openIdea(i,target?.startsWith('claim')&&positions.has(target.slice(5))?null:target,target?.slice(5));
-    results.append(b);
+const record=id=>claims.find(c=>c[0]===id);
+function inspect(a,n){
+  const r=n.rule,leaves=dependencies(a,n),removed=leaves.filter(p=>disabled.has(key(a,p)));
+  const next=a.nodes.find(p=>p.rule?.inputs.includes(n.key));
+  let html='<h2>'+n.label+'</h2><p>'+n.reason+'</p>';
+  if(r){
+    html+=`<h3>Required together</h3>${inputs(a,n).map(p=>stepButton(a,p)).join('')}
+      <p>${r.english}</p>
+      ${removed.length?'<p class="warning">This derivation is unavailable. Restore the removed premise to use it again.</p>':''}
+      <details><summary>Lean proof · ${r.name}</summary><pre>${esc(r.decl)}</pre>
+      <a href="${github}/blob/main/${proofs[r.number-1][2]}">Source ↗</a></details>`;
+  } else {
+    html+='<button id="toggle">'+(removed.length?'Restore premise':'Remove from this derivation')+'</button>';
+    if(n.test){
+      html+='<h3>Counterexample without this premise</h3><p>'+n.test.body+'</p><details'+(removed.length?' open':'')+'><summary>Checked case · '+n.test.name+'</summary><pre>'+esc(n.test.code)+'</pre><a href="'+github+'/blob/main/'+proofs[n.test.number-1][2]+'">Source ↗</a></details>';
+    }else if(removed.length)html+='<p class="warning">This route is blocked. Other arguments may still establish the conclusion.</p>';
   }
+  if(next)html+='<h3>Used to derive</h3>'+stepButton(a,next);
+  html+='<h3>What remains open</h3><p>'+a.limit+'</p>';
+  if(n.kind==='end'){
+    const shared=layout.filter(t=>t!==a&&a.refs.some(k=>t.refs.includes(k)));
+    if(shared.length)html+='<h3>Other arguments using the same records</h3>'+shared.map(t=>'<button class="row" data-frame="'+t.id+'"><small>'+a.refs.filter(k=>t.refs.includes(k)).join(' · ')+'</small>'+t.summary+' →</button>').join('');
+  }
+  html+='<details><summary>Original claims and context</summary>'+a.refs.map(id=>claim(record(id))).join('')+'</details>';
+  html+=a.related.map(k=>proof(k-1)).join('');
+  show(a,n,labels[n.kind],html);
+}
+function essay(c){
+  show(null,null,c[0],'<h2>'+c[6]+'</h2>'+c.slice(8,-1).map(t=>'<p>'+t+'</p>').join('')+
+    '<h3>Original claims</h3>'+c[4].split(' ').map(id=>claim(record(id))).join('')+
+    '<h3>Related proofs</h3>'+c[5].split(' ').map(k=>proof(k-1)).join(''));
+}
+article.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.id==='toggle'){
+    const [a,n]=selected,k=key(a,n);
+    if(disabled.has(k))disabled.delete(k);else disabled.add(k);
+    update(a);inspect(a,n);
+  }else if(b.dataset.step){
+    const [id,k]=b.dataset.step.split('-');
+    const a=layout.find(a=>a.id===id);
+    inspect(a,find(a,k));
+  }else if(b.dataset.frame)frame(layout.find(a=>a.id===b.dataset.frame));
+};
+const index=[];
+layout.forEach((a,i)=>{
+  index.push(['Argument '+pad(i+1),a.summary,a.refs.join(' '),()=>frame(a)]);
+  a.nodes.filter(n=>!n.rule||n.kind==='step').forEach(n=>index.push([labels[n.kind],n.label,n.reason,()=>inspect(a,n)]));
+});
+claims.forEach(c=>index.push(['Claim '+c[0],c[3],c.join(' '),()=>{
+  const aa=layout.filter(a=>a.refs.includes(c[0]));
+  show(null,null,'Original record',claim(c)+'<h3>Argument context</h3>'+aa.map(a=>'<button class="row" data-frame="'+a.id+'">'+a.summary+' →</button>').join(''));
+}]));
+chapters.forEach(c=>index.push(['Essay',c[6],c.slice(6).join(' '),()=>essay(c)]));
+proofs.forEach((p,i)=>index.push(['Proof '+(i+1),p[0],p.join(' '),()=>{
+  const counter=argumentsMap[0].nodes.find(n=>n.test?.number===i+1);
+  if(counter)return inspect(argumentsMap[0],counter);
+  const a=layout.find(a=>a.rules.some(r=>r.number===i+1));
+  if(a)return inspect(a,a.nodes.find(n=>n.rule?.number===i+1));
+  show(null,null,'Proof '+(i+1),proof(i).replace('<details>','<details open>'));
+}]));
+function filter(){
+  const q=search.value.toLowerCase().trim().replace(/^(claim|proof|essay|argument)s$/,'$1');
+  const matches=index.filter(([type,t,body])=>!q?type.startsWith('Argument'):
+    ['claim','proof','essay','argument'].includes(q)?type.toLowerCase().startsWith(q):
+    [type,t,body].join(' ').toLowerCase().includes(q));
+  const exact=([type])=>[q,'claim '+q].includes(type.toLowerCase());
+  matches.sort((a,b)=>exact(b)-exact(a));
+  results.replaceChildren();
+  if(!matches.length)results.textContent='No matches';
+  matches.forEach(([type,t,body,open])=>{
+    const b=document.createElement('button');
+    b.innerHTML='<small>'+type+'</small>'+esc(t);
+    b.onclick=()=>{results.hidden=true;search.blur();open()};
+    results.append(b);
+  });
   results.hidden=false;
   results.scrollTop=0;
 }
-search.onfocus=search.oninput=search.onclick=find;
+search.onfocus=search.oninput=search.onclick=filter;
+window.onresize=()=>{
+  search.placeholder=narrow()?'Search':'Find an argument or claim';
+  if(document.activeElement===search&&mobile===narrow())return;
+  if(!reader.hidden)closeIdea();
+  if(mobile!==narrow())build();
+  whole?fit():frame(current);
+};
+window.onresize();
+const old=location.hash.match(/^#(?:map|chapters)\/(\d+)$/);
+if(old&&chapters[+old[1]])essay(chapters[+old[1]]);
+
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('#finder'))results.hidden=true;
 });
@@ -312,15 +350,3 @@ document.onkeydown=e=>{
     (e.target===search?results.firstElementChild:e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||search)?.focus();
   }
 };
-window.onresize=()=>{
-  search.placeholder=narrow()?"Search":"Search the atlas";
-  if(selected)center(selected);
-  else home();
-};
-window.onresize();
-const legacy=location.hash.match(/^#(?:map|chapters)\/(\d+)$/);
-if(["#claims","#proofs","#chapters"].includes(location.hash)){
-  search.value=location.hash==="#chapters"?"":location.hash.slice(1);
-  search.focus();
-}
-if(legacy&&chapters[+legacy[1]])openIdea(+legacy[1]);

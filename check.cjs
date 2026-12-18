@@ -1,11 +1,39 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const read=f=>fs.readFileSync(f,'utf8');
-const {claims,proofs,chapters}=vm.runInNewContext(read('docs/arguments.js')+read('docs/chapters.js')+';({claims,proofs,chapters})');
-for (const [items,idx,key] of [[claims,4,c=>c[0]],[proofs,5,(_,i)=>String(i+1)]]) {
-  const keys=new Set(items.map(key));
-  assert.equal(keys.size,items.length);
-  assert.deepEqual(new Set(chapters.flatMap(c=>c[idx].split(' '))),keys);
+const read=f=>fs.readFileSync(f,'utf8').replaceAll('\r','');
+const {claims,proofs,chapters,argumentsMap,formal}=vm.runInNewContext(
+  ['arguments','chapters','map'].map(f=>read('docs/'+f+'.js')).join('\n')+
+  ';({claims,proofs,chapters,argumentsMap,formal})');
+const original=proofs.length-formal.pairs.length;
+assert.equal(read('Atlas.lean'),formal.source,'Atlas.lean and the diagram differ');
+const ids=new Set(claims.map(c=>c[0]));
+assert.equal(ids.size,claims.length);
+assert.deepEqual(new Set(chapters.flatMap(c=>c[4].split(' '))),ids);
+assert.deepEqual(new Set(chapters.flatMap(c=>c[5].split(' ').map(Number))),
+  new Set(Array.from({length:original},(_,i)=>i+1)));
+assert.deepEqual(new Set(argumentsMap.flatMap(a=>a.refs)),ids);
+assert.equal(new Set(argumentsMap.map(a=>a.id)).size,argumentsMap.length);
+for(const a of argumentsMap){
+  const done=new Set(),used=new Set();
+  for(const n of a.nodes){
+    assert(n.reason&&n.label&&n.formula&&!n.label.includes('?'));
+    assert(!done.has(n.key));
+    const r=a.rules.find(r=>r.out===n.key);
+    assert.equal(!!r,['step','end'].includes(n.kind));
+    if(r){
+      assert(r.english&&r.term&&r.inputs.length);
+      for(const p of r.inputs){
+        assert(done.has(p)&&!used.has(p),a.id+' / '+p);
+        used.add(p);
+      }
+    }
+    done.add(n.key);
+  }
+  assert(a.related.every(i=>i>0&&i<=original));
+  assert.equal(used.size,a.nodes.length-1);
+  assert.equal(a.nodes.at(-1).kind,'end');
+  assert.equal(a.rules.length,a.nodes.filter(n=>['step','end'].includes(n.kind)).length);
 }
+assert(argumentsMap[0].nodes.filter(n=>!['step','end'].includes(n.kind)).every(n=>n.test));
 const declarations=new Map();
 for(const f of fs.readdirSync('.').filter(x=>x.endsWith('.lean'))) {
   read(f).split('\n').forEach((line,i)=>{
@@ -19,23 +47,4 @@ for (const [title,body,src,key] of proofs) {
   assert.equal(declarations.get(src),key);
   declarations.delete(src);
 }
-console.log(chapters.length+' chapters, '+claims.length+' claims, '+proofs.length+' paired proofs');
-const {propositions,links}=vm.runInNewContext(read('docs/map.js')+';({propositions,links})');
-const mapped=new Set(propositions.map(([id])=>id));
-assert.equal(mapped.size,propositions.length);
-assert.deepEqual(mapped,new Set(claims.map(c=>c[0])));
-for(const id of mapped){
-  assert(claims.some(c=>c[0]===id));
-  assert(links.some(([a,b])=>a===id||b===id));
-}
-for(const [a,b,type,why,n] of links){
-  assert(mapped.has(a)&&mapped.has(b)&&a!==b);
-  assert(['support','gap','test'].includes(type)&&why&&(n===undefined||proofs[n-1]));
-}
-console.log(propositions.length+' mapped claims, '+links.length+' explained links');
-const reached=new Set(['K1']);
-for(const _ of mapped){
-  for(const [a,b] of links)if(reached.has(a)||reached.has(b)){reached.add(a);reached.add(b)}
-}
-assert.deepEqual(reached,mapped,'All claims must be reachable on one canvas');
-assert.equal(new Set(links.map(([a,b])=>a+'-'+b)).size,links.length);
+console.log(argumentsMap.length+' arguments, '+argumentsMap.flatMap(a=>a.nodes).length+' nodes, '+argumentsMap.flatMap(a=>a.rules).length+' mapped steps, '+argumentsMap[0].nodes.filter(n=>n.test).length+' countermodels, '+proofs.length+' paired proofs, '+claims.length+' original records');
