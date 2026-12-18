@@ -588,5 +588,15 @@ const claims = [
     "Unrated",
     "Reconstruction",
     "AI obedience and beneficial outcomes can diverge."
-  ]
+  ],
+  ["I3", "Unrated", "Limit", "Knowing that duplication will occur cannot guarantee that my present first-person experience will persist."],
+  ["I4", "Unrated", "Post-split choice", "After a split I would pursue the experience I live through. I expect the copy to pursue his own."],
+  ["I5", "Unrated", "Judgment", "I see no automatic requirement to optimize both lives together."],
+  ["S6", "Unrated", "Endorsed", "I can actively reduce my sensitivity to others’ suffering."],
+  ["S7", "Unrated", "Hypothesis", "I suspect losing empathy would cost me other valuable capacities and reduce the fulfillment I could attain."],
+  ["U10", "Unrated", "Conditional", "If an AI becomes less dependent on others, that independence can weaken its instrumental reason to cooperate."],
+  ["U11", "Unrated", "Doubt", "I doubt that an ethics grounded in human biology transfers unchanged to AI, given how differently it works."],
+  ["S8", "Unrated", "Endorsed", "I broadly support political freedoms as reliable means to fulfillment. I’d call this a form of rule-based egoism."],
+  ["S9", "Unrated", "Hypothetical judgment", "If an AI really governed better and giving up all political freedoms through manipulation maximized our experience, I think it ought to bring that about. This hypothetical makes no claim about current AI or actual governments."],
+  ["U12", "Open", "Open question", "Whose fulfillment does “our” track if people disagree? The question leaves open how to compare their interests."]
 ];

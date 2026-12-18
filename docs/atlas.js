@@ -17,25 +17,32 @@ function proof(i){
 
 
 const space=$('space'),reader=$('reader'),article=reader.querySelector('article');
-const positions=new Map(),W=286,H=116,X=356,Y=176;
-const width=4*X+W,height=4*Y+H;
-const labels={support:'Supports',gap:'Missing premise',test:'Challenges'};
+const positions=new Map(),W=274,H=132,X=344,Y=194;
+const width=16.5*X,height=13.5*Y;
+const labels={support:'Supports',gap:'Open argument · missing premise',test:'Challenges'};
 const topic=key=>chapters.findIndex(c=>c[4].split(' ').includes(key));
 const title=key=>propositions.find(n=>n[0]===key)[2];
-const paths=$('paths');
-paths.setAttribute('width',width);
-paths.setAttribute('height',height);
-propositions.forEach(([key,status,line],n)=>{
-  const x=n%5*X,y=Math.floor(n/5)*Y;
-  positions.set(key,[x+W/2,y+H/2]);
+const paths=$('paths'),mini=$('mini');
+const spine=['K1','K3','E9','E5','E1'];
+paths.style.width=width+'px';
+paths.style.height=height+'px';
+mini.setAttribute('viewBox','0 0 '+width+' '+height);
+propositions.forEach(([key,status,line,col,row,short])=>{
+  const x=(col+8.45)*X,y=(row+5.25)*Y;
+  positions.set(key,[x,y]);
   const el=document.createElement('button');
   el.id='idea'+key;
-  el.className='node';
+  const item=claims.find(c=>c[0]===key);
+  const role=status||item[2];
+  const kind=spine.includes(key)?'spine':links.filter(([a,b])=>a===key||b===key).length>2?'hub':'leaf';
+  el.className='node '+kind;
   if(['E1','K1'].includes(key))el.classList.add('core');
-  else if(/open|missing|candidate/i.test(status))el.classList.add('gap');
-  else if(key==='U7')el.classList.add('test');
-  el.style.cssText=`left:${x}px;top:${y}px;width:${W}px;height:${H}px`;
-  el.innerHTML=`<small>${key} · ${status}</small><strong>${line}</strong>`;
+  else if(/open|missing|candidate|question|doubt/i.test(role)||item[1]==='Open')el.classList.add('gap');
+  else if(['U7','S9','S7','I3'].includes(key))el.classList.add('test');
+  el.style.left=x+'px';
+  el.style.top=y+'px';
+  el.innerHTML=`<small><b>${key}</b> <span>${role}</span></small><strong>${line}</strong><em>${short}</em>`;
+  el.setAttribute('aria-label',key+' · '+line);
   el.onclick=()=>openIdea(topic(key),null,key);
   el.onfocus=()=>{
     if(el.matches(':focus-visible')){
@@ -48,26 +55,38 @@ propositions.forEach(([key,status,line],n)=>{
 for(const [a,b,type,why] of links){
   const [x,y]=positions.get(a),[u,v]=positions.get(b);
   const dx=Math.sign(u-x),dy=Math.sign(v-y);
-  let d;
-  if(dx&&dy){
-    const from=x+dx*(W/2-24),to=u-dx*(W/2-24);
-    d=`M${from} ${y+dy*H/2} V${(y+v)/2} H${to} V${v-dy*(H/2+4)}`;
-  }else{
-    d=`M${x+dx*W/2} ${y+dy*H/2} L${u-dx*(W/2+4)} ${v-dy*(H/2+4)}`;
-  }
-  const endX=dx&&dy?u-dx*(W/2-24):u-dx*(W/2+4);
-  const endY=v-dy*(H/2+4);
+  const vertical=Math.abs(u-x)<X*.98;
+  const ax=vertical?0:dx,ay=vertical?dy:0;
+  const off=vertical?dx*52:dy*24;
+  const port=(k,other,base)=>{
+    const peers=links.filter(([l,r])=>{
+      if(l!==k&&r!==k)return false;
+      const [cx,cy]=positions.get(k),[ox,oy]=positions.get(l===k?r:l);
+      return (Math.abs(ox-cx)<X*.98)===vertical &&
+        Math.sign(vertical?oy-cy:ox-cx)===(k===a?1:-1)*(vertical?dy:dx);
+    }).map(([l,r])=>l===k?r:l);
+    if(peers.length<2)return base;
+    const axis=vertical?0:1;
+    peers.sort((l,r)=>positions.get(l)[axis]-positions.get(r)[axis]);
+    return (peers.indexOf(other)/(peers.length-1)-.5)*(vertical?130:76);
+  };
+  const out=port(a,b,off),into=port(b,a,-off);
+  const sx=x+ax*W/2+(vertical?out:0),sy=y+ay*H/2+(vertical?0:out);
+  const ex=u-ax*(W/2+5)+(vertical?into:0),ey=v-ay*(H/2+5)+(vertical?0:into);
+  const bend=.52*Math.abs(vertical?ey-sy:ex-sx);
+  const d=`M${sx} ${sy} C${sx+ax*bend} ${sy+ay*bend} ${ex-ax*bend} ${ey-ay*bend} ${ex} ${ey}`;
+  const angle=ay?ay*90:ax>0?0:180;
+  paths.insertAdjacentHTML('beforeend',`<g class="${type}" data-a="${a}" data-b="${b}"><path d="${d}"/><path transform="translate(${ex} ${ey}) rotate(${angle})" d="M-10 -5L0 0L-10 5"/><path class="target" d="${d}"/></g>`);
+  const g=paths.lastElementChild;
   const hit=document.createElement('button');
   hit.className='arrow '+type;
-  hit.style.left=(x+u)/2+'px';
-  hit.style.top=(y+v)/2+'px';
-  if(dx)hit.style.width=(dy?X-W+60:X-W)+'px';
-  if(dy)hit.style.height=(Y-H)+'px';
+  hit.style.left=(sx+ex)/2+'px';
+  hit.style.top=(sy+ey)/2+'px';
   const prompt={K3:'Why value certainty?',E9:'Why a whole life?',E5:'Why maximize?'};
-  if(!dx&&prompt[a])hit.innerHTML='<span>'+prompt[a]+'</span>';
+  if(spine.includes(b)&&prompt[a])hit.innerHTML='<span>'+prompt[a]+'</span>';
   hit.title=why;
   hit.setAttribute('aria-label',a+' → '+b+' · '+labels[type]+' · '+why);
-  hit.onclick=()=>{
+  hit.onclick=g.onclick=()=>{
     openIdea(topic(b),null,b);
     article.scrollTop=$('edge'+a+b).offsetTop-72;
   };
@@ -75,8 +94,28 @@ for(const [a,b,type,why] of links){
     if(hit.matches(':focus-visible')&&reader.hidden)center(b);
   };
   $('field').append(hit);
-  const angle=dy?dy*90:dx>0?0:180;
-  paths.insertAdjacentHTML('beforeend',`<g class="${type}" data-a="${a}" data-b="${b}"><path d="${d}"/><path transform="translate(${endX} ${endY}) rotate(${angle})" d="M-10 -6L0 0L-10 6"/></g>`);
+  mini.insertAdjacentHTML('beforeend',`<path d="M${x} ${y} L${u} ${v}"/>`);
+}
+for(const [key,[x,y]] of positions){
+  mini.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${spine.includes(key)?68:46}"/>`);
+}
+mini.insertAdjacentHTML('beforeend','<rect id="viewport"/>');
+mini.onclick=e=>{
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(mini.getScreenCTM().inverse());
+  closeIdea();
+  const dist=([k,[x,y]])=>Math.hypot(point.x-x,point.y-y);
+  center([...positions].sort((a,b)=>dist(a)-dist(b))[0][0]);
+};
+function focusGraph(key){
+  const near=new Set([key]);
+  paths.querySelectorAll('g').forEach(g=>{
+    const {a,b}=g.dataset;
+    const active=[a,b].includes(key);
+    if(active){near.add(a);near.add(b)}
+    g.classList.toggle('active',active);
+    g.classList.toggle('dim',!!key&&!active);
+  });
+  for(const id of positions.keys())$('idea'+id).classList.toggle('dim',!!key&&!near.has(id));
 }
 function explain(key){
   const item=claims.find(c=>c[0]===key);
@@ -85,24 +124,40 @@ function explain(key){
     ${adjacent.map(([a,b,type,why,n])=>{
       const other=a===key?b:a;
       return `<section id="edge${a}${b}" class="${type}"><b>${a} → ${b} · ${labels[type]}</b>
-        <button data-node="${other}">${other} · ${title(other)} ↗</button><p>${why}</p><small>Related proof under its stated assumptions</small>${proof(n-1)}</section>`;
+        <button data-node="${other}">${other} · ${title(other)} ↗</button><p>${why}</p>${n?'<small>Related proof under its stated assumptions</small>'+proof(n-1):''}</section>`;
     }).join('')}
     <button id="evidence">Jump to the supporting material ↓</button><h3>Full argument</h3>`;
 }
 let z=1,tx=0,ty=0,selected=null,saved;
 const narrow=()=>innerWidth<=720;
 function paint(){
-  space.classList.toggle('detail',z>=.86);
+  space.classList.toggle('detail',z>=.68);
+  space.classList.toggle('overview',z<.51);
+  const box=$('viewport');
+  box.setAttribute('x',-tx/z);
+  box.setAttribute('y',-ty/z);
+  box.setAttribute('width',space.clientWidth/z);
+  box.setAttribute('height',space.clientHeight/z);
   $('field').style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
   $('scale').textContent=Math.round(z*100)+'%';
   space.style.backgroundPosition=tx+'px '+ty+'px';
 }
 function fit(w=space.clientWidth){
-  const h=space.clientHeight-58;
+  const h=space.clientHeight-66;
   z=Math.min((w-32)/width,(h-20)/height,1.55);
-  tx=(w-width*z)/2;ty=(h-height*z)/2+4;
+  tx=(w-width*z)/2;ty=(h-height*z)/2+6;
   paint();
 }
+function home(){
+  closeIdea();
+  const h=space.clientHeight-70;
+  const [x,y]=positions.get('E9');
+  z=Math.min(1.12,(space.clientWidth-24)/W,Math.max(.69,(h-18)/(Y*4+H)));
+  tx=space.clientWidth/2-x*z;
+  ty=h/2-y*z+(innerWidth<=820?18:0);
+  paint();
+}
+$('home').onclick=home;
 function center(key){
   const [x,y]=positions.get(key);
   const w=space.clientWidth-(narrow()?0:reader.offsetWidth);
@@ -112,7 +167,7 @@ function center(key){
   paint();
 }
 function zoom(f,x=(space.clientWidth-(narrow()?0:reader.offsetWidth))/2,y=(space.clientHeight-60)/2){
-  const next=Math.max(.12,Math.min(3,z*f));
+  const next=Math.max(.042,Math.min(3,z*f));
   tx=x-(x-tx)*next/z;ty=y-(y-ty)*next/z;z=next;
   paint();
 }
@@ -149,12 +204,12 @@ space.onpointermove=e=>{
 space.onpointerup=space.onpointercancel=e=>pointers.delete(e.pointerId);
 space.addEventListener('click',e=>{
   if(moved&&e.detail)e.stopPropagation();
-  else if(!e.target.closest('button'))closeIdea();
+  else if(!e.target.closest('button,g'))closeIdea();
 },true);
 
 
 const search=$('search'),results=$('results');
-function wideEnough(){return space.clientWidth-reader.offsetWidth>=1050 && !narrow()}
+
 function openIdea(i,target,key){
   key=key||target?.replace('claim','');
   if(!positions.has(key))key=chapters[i][4].split(' ').find(k=>positions.has(k));
@@ -163,7 +218,7 @@ function openIdea(i,target,key){
   if(selected)$('idea'+selected).removeAttribute('aria-expanded');
   selected=key;
   if(key)$('idea'+key).setAttribute('aria-expanded','true');
-  paths.querySelectorAll('g').forEach(g=>g.classList.toggle('active',!!key&&[g.dataset.a,g.dataset.b].includes(key)));
+  focusGraph(key);
   const c=chapters[i];
   $('current').textContent=c[0];
   const ids=c[4].split(' '),nums=c[5].split(' ');
@@ -182,8 +237,7 @@ function openIdea(i,target,key){
   article.querySelectorAll('a').forEach(a=>a.target='_blank');
   reader.hidden=false;
   if(key){
-    if(wideEnough())fit(space.clientWidth-reader.offsetWidth);
-    else center(key);
+    center(key);
   }
   $('close').focus({preventScroll:true});
   article.scrollTop=0;
@@ -206,7 +260,7 @@ function closeIdea(){
   reader.hidden=true;
   const el=$('idea'+selected);
   el?.removeAttribute('aria-expanded');
-  paths.querySelectorAll('.active').forEach(g=>g.classList.remove('active'));
+  focusGraph(null);
   selected=null;
   el?.focus({preventScroll:true});
   [tx,ty,z]=saved;
@@ -225,6 +279,7 @@ function find(){
   const q=search.value.trim().toLowerCase().replace(/^essays$/,"essay").replace(/^proofs$/, "proof").replace(/^claims$/, "claim");
   const matches=index.filter(([kind,title,i,id,body])=>
     (["claim","proof","essay"].includes(q)?kind.toLowerCase().startsWith(q):[kind,title,chapters[i][0],body].join(' ').toLowerCase().includes(q)));
+  matches.sort((a,b)=>Number(b[3]==='claim'+q.toUpperCase())-Number(a[3]==='claim'+q.toUpperCase()));
   results.replaceChildren();
   if(!matches.length)results.textContent='No matches. Try a topic or claim ID.';
   for(const [kind,title,i,target] of matches){
@@ -259,14 +314,8 @@ document.onkeydown=e=>{
 };
 window.onresize=()=>{
   search.placeholder=narrow()?"Search":"Search the atlas";
-  fit();
-  if(narrow()){
-    z=Math.min(.99,(space.clientWidth-24)/W,Math.max(.75,(space.clientHeight-110)/(3*Y+H)));
-    tx=space.clientWidth/2-width*z/2;
-    ty=42;
-    paint();
-  }
-  if(selected){saved=[tx,ty,z];center(selected)}
+  if(selected)center(selected);
+  else home();
 };
 window.onresize();
 const legacy=location.hash.match(/^#(?:map|chapters)\/(\d+)$/);

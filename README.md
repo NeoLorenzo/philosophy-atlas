@@ -4,7 +4,7 @@
 
 What follows from knowing that I am conscious? This is a working account of Lorenzo’s philosophy, from the grounds of scientific knowledge to questions of fulfillment, reciprocity and public institutions.
 
-The diagram traces 25 claims and questions in the central argument. Solid arrows indicate support under the conditions described in the reader, dashed arrows mark unresolved steps and dotted arrows introduce challenges. Select an arrow to read its reasoning and a related proof, or a statement to inspect all its connections. Search with / for all essays, claims and proofs. Press Escape to return to the chart. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
+The diagram traces all 71 registered claims and questions through 79 explained connections. Solid arrows indicate support under the conditions described in the reader, dashed arrows mark unresolved steps and dotted arrows introduce challenges. Select an arrow to read its reasoning and a related proof, or a statement to inspect all its connections. Use Start to return to the central argument, fit to see every claim, or the miniature map to move between arguments. Search with / for all essays, claims and proofs. Press Escape to return to the chart. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
 
 ## Reading the evidence
 

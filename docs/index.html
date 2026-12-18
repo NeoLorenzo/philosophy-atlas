@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Philosophy Atlas · NeoLorenzo</title>
-<meta name="description" content="Follow the questions that connect conscious experience to personal values and society in Lorenzo’s Philosophy Atlas.">
+<meta name="description" content="Trace the arguments from conscious experience to personal values and society in Lorenzo’s Philosophy Atlas.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="atlas.css">
 <script defer src="chapters.js"></script>
@@ -18,17 +18,19 @@
 <div class="legend"><i class="support">Supports</i><i class="gap">Missing premise</i><i class="test">Challenges</i></div>
 <div id="finder">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input type="search" id="search" autocomplete="off" placeholder="Search the atlas" aria-label="Search the atlas" aria-controls="results"><kbd>/</kbd></label>
+<input type="search" id="search" autocomplete="off" placeholder="Search 71 claims" aria-label="Search 71 claims" aria-controls="results"><kbd>/</kbd></label>
 <div id="results" hidden></div>
 </div>
 </header>
 <main id="space" aria-label="Philosophy flowchart">
 <div id="field"><svg id="paths" aria-hidden="true"></svg></div>
 </main>
+<svg id="mini" aria-label="Map overview"></svg>
 <footer><span>Drag to pan · Scroll to zoom · Select a claim or arrow</span>
 <div class="tools">
+<button id="home" title="Return to the central argument">Start</button>
 <button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button>
-<button id="fit" aria-label="Fit entire atlas" title="Fit entire atlas"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+<button id="fit" aria-label="Fit all 71 claims" title="Fit entire atlas">Fit all 71 <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
 </div></footer>
 <aside id="reader" hidden aria-label="Idea details">
 <div class="bar"><span id="current"></span><button aria-label="Close details" id="close">×</button></div>

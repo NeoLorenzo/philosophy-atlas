@@ -23,12 +23,19 @@ console.log(chapters.length+' chapters, '+claims.length+' claims, '+proofs.lengt
 const {propositions,links}=vm.runInNewContext(read('docs/map.js')+';({propositions,links})');
 const mapped=new Set(propositions.map(([id])=>id));
 assert.equal(mapped.size,propositions.length);
+assert.deepEqual(mapped,new Set(claims.map(c=>c[0])));
 for(const id of mapped){
   assert(claims.some(c=>c[0]===id));
   assert(links.some(([a,b])=>a===id||b===id));
 }
 for(const [a,b,type,why,n] of links){
   assert(mapped.has(a)&&mapped.has(b)&&a!==b);
-  assert(['support','gap','test'].includes(type)&&why&&proofs[n-1]);
+  assert(['support','gap','test'].includes(type)&&why&&(n===undefined||proofs[n-1]));
 }
 console.log(propositions.length+' mapped claims, '+links.length+' explained links');
+const reached=new Set(['K1']);
+for(const _ of mapped){
+  for(const [a,b] of links)if(reached.has(a)||reached.has(b)){reached.add(a);reached.add(b)}
+}
+assert.deepEqual(reached,mapped,'All claims must be reachable on one canvas');
+assert.equal(new Set(links.map(([a,b])=>a+'-'+b)).size,links.length);
