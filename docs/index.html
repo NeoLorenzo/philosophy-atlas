@@ -9,11 +9,13 @@
 <link rel="stylesheet" href="atlas.css">
 <script defer src="chapters.js"></script>
 <script defer src="arguments.js"></script>
+<script defer src="map.js"></script>
 <script defer src="atlas.js"></script>
 </head>
 <body>
 <header>
 <h1><img src="mark.svg" width="35" height="35" alt="">Philosophy Atlas</h1>
+<div class="legend"><i class="support">Supports</i><i class="gap">Missing premise</i><i class="test">Challenges</i></div>
 <div id="finder">
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input type="search" id="search" autocomplete="off" placeholder="Search the atlas" aria-label="Search the atlas" aria-controls="results"><kbd>/</kbd></label>
@@ -21,9 +23,9 @@
 </div>
 </header>
 <main id="space" aria-label="Philosophy flowchart">
-<div id="field"><svg id="paths" width="1120" height="814" aria-hidden="true"></svg></div>
+<div id="field"><svg id="paths" aria-hidden="true"></svg></div>
 </main>
-<footer><span>Drag to pan · Scroll to zoom · Select an idea to read</span>
+<footer><span>Drag to pan · Scroll to zoom · Select a claim or arrow</span>
 <div class="tools">
 <button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button>
 <button id="fit" aria-label="Fit entire atlas" title="Fit entire atlas"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>

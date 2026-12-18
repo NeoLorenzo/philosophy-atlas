@@ -20,3 +20,15 @@ for (const [title,body,src,key] of proofs) {
   declarations.delete(src);
 }
 console.log(chapters.length+' chapters, '+claims.length+' claims, '+proofs.length+' paired proofs');
+const {propositions,links}=vm.runInNewContext(read('docs/map.js')+';({propositions,links})');
+const mapped=new Set(propositions.map(([id])=>id));
+assert.equal(mapped.size,propositions.length);
+for(const id of mapped){
+  assert(claims.some(c=>c[0]===id));
+  assert(links.some(([a,b])=>a===id||b===id));
+}
+for(const [a,b,type,why,n] of links){
+  assert(mapped.has(a)&&mapped.has(b)&&a!==b);
+  assert(['support','gap','test'].includes(type)&&why&&proofs[n-1]);
+}
+console.log(propositions.length+' mapped claims, '+links.length+' explained links');

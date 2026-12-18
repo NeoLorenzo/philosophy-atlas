@@ -4,7 +4,7 @@
 
 What follows from knowing that I am conscious? This is a working account of Lorenzo’s philosophy, from the grounds of scientific knowledge to questions of fulfillment, reciprocity and public institutions.
 
-Follow the arrows for suggested reading paths. Select an idea to read its chapter, claims and proofs in place. Search with / and press Escape to return to the chart. The arrows show thematic connections. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
+The diagram traces 25 claims and questions in the central argument. Solid arrows indicate support under the conditions described in the reader, dashed arrows mark unresolved steps and dotted arrows introduce challenges. Select an arrow to read its reasoning and a related proof, or a statement to inspect all its connections. Search with / for all essays, claims and proofs. Press Escape to return to the chart. A checked proof establishes a particular inference under stated assumptions. The central obligation to maximize experience remains an open argument.
 
 ## Reading the evidence
 
@@ -14,6 +14,6 @@ Follow the arrows for suggested reading paths. Select an idea to read its chapte
 
 ## Running and maintaining the site
 
-Open `docs/index.html` in a browser. GitHub Pages serves the same static files from `main /docs`. There is no build step, analytics or remote font service. The hand-authored chapter data lives in `docs/chapters.js`. The English proofs and claim register are in `docs/arguments.js`.
+Open `docs/index.html` in a browser. GitHub Pages serves the same static files from `main /docs`. There is no build step, analytics or remote font service. The graph is in `docs/map.js`. The hand-authored chapter data lives in `docs/chapters.js`. The English proofs and claim register are in `docs/arguments.js`.
 
 Run `bash check.sh` with Node.js, Git and the Lean version in `lean-toolchain`. Check the English and formal arguments together after any revision. The script checks chapter references, proof links, and all tracked Lean declarations. It cannot verify the accuracy of the English translations.
