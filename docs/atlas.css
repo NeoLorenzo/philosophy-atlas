@@ -133,3 +133,8 @@ article{padding:0 20px 50px}
 .footkey em:nth-child(2):before{border-top:2px dotted #648888}
 .footkey em:nth-child(3):before{border-top:2px dashed #b57628}
 @media(max-width:1120px){.footkey em:first-child{display:none}}
+
+/* Keep longer arguments inside their cards and preserve the same diagram grid. */
+.node:has(.compact) {gap:6px}
+.node .compact{font-size:17px}
+.chip{font-size:16px;line-height:1.04}

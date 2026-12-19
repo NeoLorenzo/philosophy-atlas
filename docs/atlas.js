@@ -78,7 +78,7 @@ function button(className,x,y,html,fn,title){
 }
 function drawNode(n,x,y){
   const b=button('node '+group(n),x,y,
-    '<small><b>'+n.id+'</b><i>'+tag(n)+'</i></small><span>'+n.text+'</span>',()=>{
+    '<small><b>'+n.id+'</b><i>'+tag(n)+'</i></small><span class="'+(n.text.length>103?'compact':'')+'">'+n.text+'</span>',()=>{
       if(z<.42&&mode==='map')go(n.id);else inspect(n);
     });
   b.dataset.id=n.id;b.id='n-'+n.id;
@@ -106,7 +106,7 @@ function junction(n,x,y,more=[]){
   const b=button('join '+n.kind,x,y,icon,()=>mode==='trace'?inspect(n):trace(n.id),kinds[n.kind]+' · '+n.inputs.join(' + ')+' → '+n.id);
   b.setAttribute('aria-label',b.title);
   if(more.length){
-    const shift=x>4*dx?-1:1;
+    const shift=x>5*dx?-1:1;
     const text=more.join(' + ');
     const w=30+text.length*8.3;
     const ref=button('reference',x+shift*(22+w/2),y,'↖ '+text,()=>trace(n.id),more.map(k=>node(k).text).join(' '));
@@ -198,16 +198,20 @@ function start(save=true){
   if(mode!=='map')map();
   field.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
   active='C1';
-  const scale=Math.min(1.12,(space.clientWidth-48)/(5.15*dx),(space.clientHeight-42)/(dy*3+height));
-  setView(dx*2.55,dy*1.5,Math.max(.43,scale));
+  const scale=Math.min(1.12,(space.clientWidth-48)/(5.55*dx),(space.clientHeight-42)/(dy*3+height));
+  setView(dx*2.25,dy*1.5,Math.max(.43,scale));
 }
 function overview(){
   mode='overview';resetField();
-  const wide=space.clientWidth/space.clientHeight>1.3;
-  const h=wide?15:30;
-  const stride=wide?6.55:0;
-  const cw=169,ch=70;
-  const size=wide?141:130;
+  // Fold the long diagram into as many bands as the viewport can fit.
+  const bands=[1,2,3,4,5].reduce((best,k)=>{
+    const fitScale=b=>Math.min((space.clientWidth-16)/(169*6.8*b),(space.clientHeight-20)/(76*Math.ceil(currentRows/b)));
+    return fitScale(k)>fitScale(best)?k:best;
+  });
+  const h=Math.ceil(currentRows/bands);
+  const stride=6.8;
+  const cw=169,ch=76;
+  const size=142;
   const pos=n=>[(n.col+stride*Math.floor(n.row/h))*cw,(n.row%h)*ch];
   for(const n of propositions){
     const [x,y]=pos(n);
@@ -222,8 +226,8 @@ function overview(){
     }
     if(disabled.has(n.id))el.classList.add('off');
   }
-  const scale=Math.min((space.clientWidth-12)/(cw*(stride+6.55)),(space.clientHeight-12)/(ch*h));
-  setView(cw*(stride+5)/2,ch*(h-1)/2,scale);
+  const scale=Math.min((space.clientWidth-12)/(cw*stride*bands),(space.clientHeight-12)/(ch*h));
+  setView(cw*(stride*(bands-1)+5.4)/2,ch*(h-1)/2,scale);
 }
 function fit(){
   closeIdea();remember();overview();
@@ -248,7 +252,7 @@ $('minus').onclick=()=>zoom(.80);
 $('plus').onclick=()=>zoom(1.25);
 $('reset').onclick=()=>{disabled.clear();updateBlocked();paint()};
 const mini=$('mini');
-mini.setAttribute('viewBox',[-170,-120,dx*6.3,dy*currentRows].join(' '));
+mini.setAttribute('viewBox',[-266,-120,dx*6.98,dy*currentRows].join(' '));
 for(const n of propositions){
   const [x,y]=point(n);
   mini.insertAdjacentHTML('beforeend',`<rect class="${group(n)}" x="${x-123}" y="${y-65}" width="246" height="130" rx="18"/>`);
@@ -322,6 +326,7 @@ function closeIdea(){
 }
 $('close').onclick=closeIdea;
 const row=id=>'<button class="row '+group(node(id))+'" data-go="'+id+'"><b>'+id+'</b> '+node(id).text+'</button>';
+const routes=reconstructions.map(([title,ids],i)=>({label:'Finding '+pad(i+1),title,ids:ids.split(' ').sort((a,b)=>node(a).row-node(b).row)}));
 function inspect(n){
   const next=uses.get(n.id);
   const related=Object.entries(scope).filter(([a,b])=>a===n.id||b===n.id).map(([a,b])=>a===n.id?b:a);
@@ -334,7 +339,10 @@ function inspect(n){
   for(const [a,b,note] of distinctions){
     if(n.id===a||n.id===b)html+='<h3>'+note+'</h3>'+row(n.id===a?b:a);
   }
-  html+='<details><summary>Original wording · '+n.refs.join(' · ')+'</summary>'+n.refs.map(id=>claim(record(id))).join('')+'</details>';
+  for(const path of routes.filter(r=>r.ids.includes(n.id))){
+    html+='<details><summary>'+path.label+' · '+path.title+'</summary>'+path.ids.filter(k=>k!==n.id).map(row).join('')+'</details>';
+  }
+  html+='<details><summary>Related records · '+n.refs.join(' · ')+'</summary>'+n.refs.map(id=>claim(record(id))).join('')+'</details>';
   for(const c of chapters.filter(c=>n.refs.some(k=>c[4].split(' ').includes(k)))){
     html+='<details><summary>'+c[6]+'</summary>'+c.slice(8,-1).map(s=>'<p>'+s+'</p>').join('')+'</details>';
   }
@@ -359,15 +367,22 @@ article.onclick=e=>{
 };
 const index=[];
 propositions.forEach(n=>index.push([n.id,n.text,statusNames[n.status]+' '+n.refs.join(' '),()=>go(n.id)]));
+routes.forEach(r=>index.push([r.label,r.title,r.ids.join(' '),()=>{
+  const body=r.ids.map(id=>{
+    const n=node(id);
+    return (n.inputs.length?'<h3>'+kinds[n.kind]+' · '+n.inputs.join(' + ')+' → '+id+'</h3>':'')+row(id);
+  }).join('');
+  show(r.label,'<h2>'+r.title+'</h2>'+body);
+}]));
 claims.forEach(c=>index.push(['Record '+c[0],c[3],c.join(' '),()=>{
   show('Record '+c[0],claim(c)+'<h3>On the map</h3>'+propositions.filter(n=>n.refs.includes(c[0])).map(n=>row(n.id)).join(''));
 }]));
 chapters.forEach(c=>index.push(['Essay',c[6],c.slice(6).join(' '),()=>essay(c)]));
 proofs.forEach((p,i)=>index.push(['Proof '+(i+1),p[0],p.join(' '),()=>show('Supplement · '+(i+1),proof(i).replace('<details>','<details open>'))]));
 function filter(){
-  const q=search.value.toLowerCase().trim().replace(/^(record|proof|essay|claim)s$/,'$1').replace(/^claim$/,'record');
+  const q=search.value.toLowerCase().trim().replace(/^(record|proof|essay|claim|finding)s$/,'$1').replace(/^claim$/,'record').replace(/^finding (\d)$/,'finding 0$1');
   const matches=index.filter(([type,t,body])=>!q?byId.has(type):
-    ['record','proof','essay'].includes(q)?type.toLowerCase().startsWith(q):
+    ['record','proof','essay','finding'].includes(q)?type.toLowerCase().startsWith(q):
     [type,t,body].join(' ').toLowerCase().includes(q));
   const exact=([type])=>type.toLowerCase()===q?2:type.toLowerCase()==='record '+q?1:0;
   matches.sort((a,b)=>exact(b)-exact(a));
@@ -384,16 +399,18 @@ function filter(){
 }
 search.onfocus=search.oninput=search.onclick=filter;
 function resize(){
-  search.placeholder=small()?'Search':'Find a statement or ID';
+  search.placeholder=small()?'Search':'Find a statement, ID or finding';
   if(document.activeElement===search)return;
   closeIdea();
   if(mode==='trace')trace(active,false);else if(mode==='overview')overview();else go(active,false);
 }
 window.onresize=resize;
 map();start(false);
-search.placeholder=small()?'Search':'Find a statement or ID';
+search.placeholder=small()?'Search':'Find a statement, ID or finding';
 const old=location.hash.match(/^#(?:map|chapters)\/(\d+)$/);
 if(old&&chapters[+old[1]])essay(chapters[+old[1]]);
+const finding=routes.find(r=>r.label.toLowerCase().replace(' ','-')===location.hash.slice(1));
+if(finding)index.find(entry=>entry[0]===finding.label)[3]();
 if(byId.has(location.hash.slice(1)))go(location.hash.slice(1),false);
 
 document.addEventListener('pointerdown',e=>{
