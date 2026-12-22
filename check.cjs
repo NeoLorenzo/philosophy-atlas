@@ -67,9 +67,6 @@ for(const n of propositions){
     assert(reached.has(id),n.id+' uses a missing or forward input '+id);
     assert(uses.get(id).includes(n.id));
   }
-  for(const other of propositions.filter(m=>m.id!==n.id&&m.row===n.row)){
-    assert(Math.abs(n.col-other.col)*326>282,n.id+' overlaps '+other.id);
-  }
   reached.add(n.id);
 }
 const coverage=new Set();
@@ -82,6 +79,27 @@ assert.deepEqual(coverage,reached,'Guided reading must include every statement')
 for(const [a,b,note] of distinctions)assert(byId.has(a)&&byId.has(b)&&note);
 for(const [k,tests] of Object.entries(examples))assert(byId.has(k)&&tests.every(i=>i>0&&i<=proofs.length));
 console.log('Reconstruction:',byId.size,'statements,',sequence.length,'reading steps,',propositions.reduce((a,n)=>a+n.inputs.length,0),'input references');
+
+// Every connection must be drawn from end to end, and no line may run behind a card.
+const {links,layout}=vm.runInNewContext(read('docs/system.js')+read('docs/layout.js')+';({links,layout})');
+const names=a=>a.map(([from,to])=>from+' '+to).sort();
+assert.deepEqual(names(layout.routes),names(links.map(l=>[l.from,l.to])),'Run node layout.cjs');
+assert.deepEqual(Object.keys(layout.nodes).sort(),[...byId.keys()].sort(),'Run node layout.cjs');
+const [cardW,cardH]=layout.card,cards=Object.entries(layout.nodes);
+cards.forEach(([a,[x,y]],i)=>cards.slice(i+1).forEach(([b,[u,v]])=>
+  assert(Math.abs(x-u)>=cardW+20||Math.abs(y-v)>=cardH+20,a+' overlaps '+b)));
+const relation=new Set(links.filter(l=>l.kind==='relation').map(l=>l.from+' '+l.to));
+for(const [from,to,p] of layout.routes){
+  const related=relation.has(from+' '+to),name=from+' to '+to;
+  const touches=(id,x,y)=>{const [u,v]=layout.nodes[id];return Math.abs(x-u)<cardW/2&&Math.abs(y-v)===cardH/2};
+  const ends=[[p[0],p[1]],[p.at(-2),p.at(-1)+(related?0:layout.joint)]];
+  assert(related&&touches(to,...ends[0])?touches(from,...ends[1]):touches(from,...ends[0])&&touches(to,...ends[1]),name+' is not attached');
+  for(let i=2;i<p.length;i+=2){
+    const [x1,x2]=[p[i-2],p[i]].sort((a,b)=>a-b),[y1,y2]=[p[i-1],p[i+1]].sort((a,b)=>a-b);
+    for(const [id,[u,v]] of cards)assert(x2<=u-cardW/2||x1>=u+cardW/2||y2<=v-cardH/2||y1>=v+cardH/2,name+' runs behind '+id);
+  }
+}
+console.log(layout.routes.length+' of '+links.length+' connections drawn');
 
 const tracks=vm.runInNewContext(read('docs/system.js')+';reconstructions');
 assert.equal(tracks.length,45);

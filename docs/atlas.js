@@ -19,14 +19,15 @@ const search=$('search'),results=$('results'),field=$('field');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const node=id=>byId.get(id);
 const small=()=>innerWidth<=730;
-const height=142,width=282,dx=326,dy=246;
-const currentRows=Math.max(...propositions.map(n=>n.row))+1;
+const [width,height]=layout.card,dx=326;
+const xs=propositions.map(n=>layout.nodes[n.id][0]),ys=propositions.map(n=>layout.nodes[n.id][1]);
+const bounds=[Math.min(...xs)-width/2-40,Math.min(...ys)-height/2-40,Math.max(...xs)+width/2+40,Math.max(...ys)+height/2+40];
 const steps=sequence;
 const historyStack=[];
 let z=1,tx=0,ty=0,mode='map',active='C1',saved=null;
 const disabled=new Set();
 const record=id=>claims.find(c=>c[0]===id);
-const point=(n)=>[n.col*dx,n.row*dy];
+const point=n=>layout.nodes[n.id];
 
 const tag=n=>n.status==='certain'||n.status==='position'||n.status==='result'||n.status==='premise'?
   (n.kind==='propose'?'Held · basis open':n.status==='certain'?'Certain':''):statusNames[n.status];
@@ -42,19 +43,20 @@ function paint(){
   $('count').textContent=mode==='trace'?(steps.findIndex(n=>n.id===active)+1)+' / '+steps.length:'Read';
   $('count').title=mode==='trace'?'Return to this step on the full map':'Read one inference at a time';
   $('back').disabled=!historyStack.length;
-  space.classList.toggle('distant',z<.42&&mode!=='overview');
+  space.classList.toggle('distant',z<.42);
+  field.style.setProperty('--pen',Math.max(2,1.15/z)+'px');
   $('reset').hidden=!disabled.size;
   if($('viewport')){
     for(const [k,v] of Object.entries({x:-tx/z,y:-ty/z,width:space.clientWidth/z,height:space.clientHeight/z}))$('viewport').setAttribute(k,v);
   }
-  $('mini').style.visibility=mode==='map'&&reader.hidden?'visible':'hidden';
+  $('mini').style.visibility=mode==='map'&&reader.hidden&&z>.2?'visible':'hidden';
 }
 function setView(x,y,scale){
   z=scale;tx=space.clientWidth/2-x*z;ty=space.clientHeight/2-y*z;
   paint();
 }
 function zoom(f,x=space.clientWidth/2,y=space.clientHeight/2){
-  const next=Math.max(.045,Math.min(2.4,z*f));
+  const next=Math.max(.03,Math.min(2.4,z*f));
   tx=x-(x-tx)*next/z;ty=y-(y-ty)*next/z;z=next;
   paint();
 }
@@ -78,9 +80,10 @@ function button(className,x,y,html,fn,title){
 }
 function drawNode(n,x,y){
   const b=button('node '+group(n),x,y,
-    '<small><b>'+n.id+'</b><i>'+tag(n)+'</i></small><span class="'+(n.text.length>103?'compact':'')+'">'+n.text+'</span>',()=>{
+    '<small><b>'+n.id+'</b><i>'+tag(n)+'</i></small><span class="'+(n.text.length>103?'compact':'')+'">'+n.text+'</span><em aria-hidden="true">'+esc(captions[n.id])+'</em>',()=>{
       if(z<.42&&mode==='map')go(n.id);else inspect(n);
     });
+  b.onmouseenter=()=>light(n.id);b.onmouseleave=()=>light();
   b.dataset.id=n.id;b.id='n-'+n.id;
   b.onfocus=()=>{
     if(!b.matches(':focus-visible')||!reader.hidden)return;
@@ -95,49 +98,60 @@ function updateBlocked(){
     if(n.inputs.some(p=>blocked.has(p)))blocked.add(n.id);
     const el=$('n-'+n.id);
     if(!el)continue;
-    if(mode==='overview'){el.classList.toggle('off',disabled.has(n.id));continue;}
     el.classList.toggle('off',disabled.has(n.id));
     el.classList.toggle('blocked',blocked.has(n.id)&&!disabled.has(n.id));
     el.querySelector('i').textContent=disabled.has(n.id)?'Set aside':blocked.has(n.id)?'Route paused':tag(n);
   }
 }
-function junction(n,x,y,more=[]){
+function junction(n,x,y){
   const icon=n.inputs.length>1?'∧':'↓';
   const b=button('join '+n.kind,x,y,icon,()=>mode==='trace'?inspect(n):trace(n.id),kinds[n.kind]+' · '+n.inputs.join(' + ')+' → '+n.id);
   b.setAttribute('aria-label',b.title);
-  if(more.length){
-    const shift=x>5*dx?-1:1;
-    const text=more.join(' + ');
-    const w=30+text.length*8.3;
-    const ref=button('reference',x+shift*(22+w/2),y,'↖ '+text,()=>trace(n.id),more.map(k=>node(k).text).join(' '));
-    ref.setAttribute('aria-label','Bring '+text+' into view with '+n.id);
-  }
 }
+// Round the corners of a route.
+function curve(p){
+  let d='M'+p[0]+' '+p[1];
+  for(let i=2;i<p.length-2;i+=2){
+    const [a,b,x,y,c,e]=p.slice(i-2,i+4);
+    const r=Math.min(9,Math.hypot(x-a,y-b)/2,Math.hypot(c-x,e-y)/2);
+    d+='L'+(x-Math.sign(x-a)*r)+' '+(y-Math.sign(y-b)*r)+'Q'+x+' '+y+' '+(x+Math.sign(c-x)*r)+' '+(y+Math.sign(e-y)*r);
+  }
+  return d+'L'+p.at(-2)+' '+p.at(-1);
+}
+const relations=new Set(links.filter(l=>l.kind==='relation').map(l=>l.from+' '+l.to));
 function map(){
   mode='map';resetField();
+  let lines='';
+  for(const [from,to,p] of layout.routes){
+    lines+='<path class="'+(relations.has(from+' '+to)?'relation':'input')+'" data-from="'+from+'" data-to="'+to+'" d="'+curve(p)+'"/>';
+  }
+  for(const [x,y] of layout.dots)lines+='<circle cx="'+x+'" cy="'+y+'" r="4.5"/>';
+  for(const n of propositions)if(n.inputs.length){
+    const [x,y]=point(n),joint=y-height/2-layout.joint;
+    const ends=layout.routes.filter(r=>r[1]===n.id&&!relations.has(r[0]+' '+r[1])).map(r=>r[2].at(-2));
+    lines+='<path class="input" d="M'+Math.min(x,...ends)+' '+joint+'H'+Math.max(x,...ends)+'" data-joint="'+n.id+'"/>'+
+      '<path class="'+n.kind+'" d="M'+x+' '+joint+'V'+(y-height/2-3)+'"/><path class="tip '+n.kind+'" d="M'+(x-5)+' '+(y-height/2-9)+'l5 6 5-6"/>';
+  }
+  field.firstElementChild.innerHTML=lines;
   for(const n of propositions){
     const [x,y]=point(n);
     drawNode(n,x,y);
-    if(!n.inputs.length)continue;
-    const joint=y-height/2-34;
-    const local=[],remote=[];
-    for(const k of n.inputs){
-      const p=node(k);
-      const via={ 'C3-C4':2.8,'P4-C9':4, 'C4-C8':3,'C12-C17':2.5,'C17-C20':2,'D3-C21':4.06,'C31-C36':.575,'P34-C35':-.5,'C30-C34':3.97,'P35-C39':4.1,'P54-C58':5.3,'C52-C61':5.48 }[k+'-'+n.id];
-      if(via!=null){
-        const [u,v]=point(p),lane=via*dx,mid=v+height/2+57;
-        line(`M${u} ${v+height/2} C${u} ${mid-19} ${lane} ${mid-38} ${lane} ${mid+12} V${joint-56} C${lane} ${joint-30} ${x} ${joint-38} ${x} ${joint}`,n.kind);
-      }else if(p.row===n.row-1&&Math.abs(p.col-n.col)<=1.7)local.push(p);else remote.push(k);
-    }
-    for(const p of local){
-      const [u,v]=point(p);
-      const dest=x+Math.sign(u-x)*6;
-      line(`M${u} ${v+height/2} C${u} ${joint-25} ${dest} ${joint-39} ${dest} ${joint}`,n.kind);
-    }
-    line(`M${x} ${joint}V${y-height/2-3}m-5 -6 5 6 5-6`,n.kind);
-    junction(n,x,joint,remote);
+    if(n.inputs.length)junction(n,x,y-height/2-layout.joint);
   }
   updateBlocked();
+}
+// Bring out every line that touches one statement, and the statements at the other ends.
+function light(id){
+  if(mode!=='map')return;
+  id??=field.querySelector('.selected')?.dataset.id;
+  field.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+  if(!id)return;
+  $('n-'+id).classList.add('lit');
+  for(const el of field.querySelectorAll('[data-from="'+id+'"],[data-to="'+id+'"]')){
+    el.classList.add('lit');el.parentNode.append(el);
+    if(el.classList.contains('input'))field.querySelector('[data-joint="'+el.dataset.to+'"]').classList.add('lit');
+    $('n-'+el.dataset.from).classList.add('lit');$('n-'+el.dataset.to).classList.add('lit');
+  }
 }
 function go(id,save=true){
   closeIdea();
@@ -145,9 +159,10 @@ function go(id,save=true){
   if(mode!=='map')map();
   active=id;
   const [x,y]=point(node(id));
-  setView(x,y,small()?1:Math.min(1.05,space.clientWidth/1050));
+  setView(x,y,small()?.8:Math.min(.8,space.clientWidth/1050));
   field.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
   $('n-'+id).classList.add('selected');
+  light();
 }
 function trace(id,save=true){
   closeIdea();
@@ -196,41 +211,16 @@ function start(save=true){
   if(save)remember();
   if(small())return trace('C1',false);
   if(mode!=='map')map();
-  field.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
+  field.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));light();
   active='C1';
-  const scale=Math.min(1.12,(space.clientWidth-48)/(5.55*dx),(space.clientHeight-42)/(dy*3+height));
-  setView(dx*2.25,dy*1.5,Math.max(.43,scale));
-}
-function overview(){
-  mode='overview';resetField();
-  // Fold the long diagram into as many bands as the viewport can fit.
-  const bands=[1,2,3,4,5].reduce((best,k)=>{
-    const fitScale=b=>Math.min((space.clientWidth-16)/(169*6.8*b),(space.clientHeight-20)/(76*Math.ceil(currentRows/b)));
-    return fitScale(k)>fitScale(best)?k:best;
-  });
-  const h=Math.ceil(currentRows/bands);
-  const stride=6.8;
-  const cw=169,ch=76;
-  const size=142;
-  const pos=n=>[(n.col+stride*Math.floor(n.row/h))*cw,(n.row%h)*ch];
-  for(const n of propositions){
-    const [x,y]=pos(n);
-    const el=button('chip '+group(n),x,y,esc(captions[n.id]),()=>go(n.id),n.id+' · '+n.text);
-    el.setAttribute('aria-label',n.id+' · '+n.text);
-    el.id='n-'+n.id;
-    el.style.width=size+'px';
-    for(const k of n.inputs){
-      const p=node(k),[u,v]=pos(p);
-      if(v>=y||n.row-p.row!==1||Math.abs(n.col-p.col)>1.7)continue;
-      line(`M${u} ${v+23}C${u} ${v+37} ${x} ${y-40} ${x} ${y-22}m-4 -5 4 5 4-5`,n.kind);
-    }
-    if(disabled.has(n.id))el.classList.add('off');
-  }
-  const scale=Math.min((space.clientWidth-12)/(cw*stride*bands),(space.clientHeight-12)/(ch*h));
-  setView(cw*(stride*(bands-1)+5.4)/2,ch*(h-1)/2,scale);
+  setView(point(node('C2'))[0],point(node('C1'))[1]+60,.62);
 }
 function fit(){
-  closeIdea();remember();overview();
+  closeIdea();remember();
+  if(mode!=='map')map();
+  field.querySelector('.selected')?.classList.remove('selected');light();
+  const [l,t,r,b]=bounds;
+  setView((l+r)/2,(t+b)/2,Math.min(space.clientWidth/(r-l),space.clientHeight/(b-t)));
 }
 function advance(amount){
   if(mode!=='trace'&&amount===1)return trace(node(active).inputs.length||scope[active]?active:uses.get(active)[0]||'C1');
@@ -240,7 +230,7 @@ function advance(amount){
 $('back').onclick=()=>{
   closeIdea();
   const state=historyStack.pop();if(!state)return;
-  if(state[0]==='map')map();else if(state[0]==='overview')overview();else trace(state[1],false);
+  if(state[0]==='map')map();else trace(state[1],false);
   [mode,active,tx,ty,z]=state;paint();
 };
 $('count').onclick=()=>mode==='trace'?go(active):advance(1);
@@ -252,7 +242,7 @@ $('minus').onclick=()=>zoom(.80);
 $('plus').onclick=()=>zoom(1.25);
 $('reset').onclick=()=>{disabled.clear();updateBlocked();paint()};
 const mini=$('mini');
-mini.setAttribute('viewBox',[-266,-120,dx*6.98,dy*currentRows].join(' '));
+mini.setAttribute('viewBox',[bounds[0],bounds[1],bounds[2]-bounds[0],bounds[3]-bounds[1]].join(' '));
 for(const n of propositions){
   const [x,y]=point(n);
   mini.insertAdjacentHTML('beforeend',`<rect class="${group(n)}" x="${x-123}" y="${y-65}" width="246" height="130" rx="18"/>`);
@@ -260,7 +250,7 @@ for(const n of propositions){
 mini.insertAdjacentHTML('beforeend','<rect id="viewport"/>');
 mini.onclick=e=>{
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(mini.getScreenCTM().inverse());
-  const dist=n=>Math.hypot(n.col*dx-p.x,n.row*dy-p.y);
+  const dist=n=>Math.hypot(point(n)[0]-p.x,point(n)[1]-p.y);
   go([...propositions].sort((a,b)=>dist(a)-dist(b))[0].id);
 };
 space.onwheel=e=>{
@@ -326,7 +316,7 @@ function closeIdea(){
 }
 $('close').onclick=closeIdea;
 const row=id=>'<button class="row '+group(node(id))+'" data-go="'+id+'"><b>'+id+'</b> '+node(id).text+'</button>';
-const routes=reconstructions.map(([title,ids],i)=>({label:'Finding '+pad(i+1),title,ids:ids.split(' ').sort((a,b)=>node(a).row-node(b).row)}));
+const routes=reconstructions.map(([title,ids],i)=>({label:'Finding '+pad(i+1),title,ids:ids.split(' ').sort((a,b)=>point(node(a))[1]-point(node(b))[1])}));
 function inspect(n){
   const next=uses.get(n.id);
   const related=Object.entries(scope).filter(([a,b])=>a===n.id||b===n.id).map(([a,b])=>a===n.id?b:a);
@@ -402,7 +392,7 @@ function resize(){
   search.placeholder=small()?'Search':'Find a statement, ID or finding';
   if(document.activeElement===search)return;
   closeIdea();
-  if(mode==='trace')trace(active,false);else if(mode==='overview')overview();else go(active,false);
+  if(mode==='trace')trace(active,false);else go(active,false);
 }
 window.onresize=resize;
 map();start(false);
