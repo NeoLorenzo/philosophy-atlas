@@ -84,7 +84,7 @@ for(const [k,tests] of Object.entries(examples))assert(byId.has(k)&&tests.every(
 console.log('Reconstruction:',byId.size,'statements,',sequence.length,'reading steps,',propositions.reduce((a,n)=>a+n.inputs.length,0),'input references');
 
 const tracks=vm.runInNewContext(read('docs/system.js')+';reconstructions');
-assert.equal(tracks.length,32);
+assert.equal(tracks.length,45);
 const indexed=new Set();
 for(const [title,ids] of tracks){
   const chain=ids.split(' ');

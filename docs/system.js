@@ -98,8 +98,9 @@ P38|1.15|proposed|-|U3|My best possible life may require everyone else to reach 
 P39|2.25|bridge|-|E8|If my own good depends on others flourishing, they each ought to pursue fulfillment.
 C33|3.4|position|support:P35 C32|S3|I favor protecting future generations even if I die before they benefit.
 C34|4.65|position|support:P36 C30|S8|I support political freedoms for their effects on fulfillment.
+P130|5.6|premise|-|S7|Empathy is part of my humanity. Rejecting it would mean giving up part of myself.
 
-C35|0|hypothesis|support:P34 P37 C28|S7|Blunting empathy may lower the best life I can attain.
+C35|0|hypothesis|support:P34 P37 C28 P130|S7|Blunting empathy may lower the best life I can attain.
 C36|1.2|open|support:P38 C31|U3 A2|I have not settled whether I need everyone at their best or widespread flourishing.
 C37|2.35|position|propose:C31 P39|E8|I think everyone ought to pursue their own fulfillment.
 P40|3.5|case|-|U7|A secret, unrepeatable gain harms someone. All costs to me count. Nobody can imitate it.
@@ -192,6 +193,7 @@ C72|1.25|proposed|propose:C70 P28|E4|If these impulses have moral authority, the
 C73|2.4|hypothesis|support:P72 D3|E4|The human desire for fulfillment may grow out of this drive for self-development.
 C74|3.55|recon|support:C71 P10 C7|I2|Different experiences can change each copy’s profile without settling whose awareness continues.
 C75|4.7|recon|support:P73 D6 P48|R5|Repeated cues can make a particular identity more salient to me.
+P127|5.6|premise|-|K4 I2|If my memories and personality were erased, I would be dead even if my body lived on.
 
 C76|0.1|proposed|propose:P74 P21 P22|E3|On this proposal I must choose a best option. A tie can leave several choices open.
 C77|1.25|proposed|propose:P71 C73 P62|E4 U11|If human morality depends on these evolved motives, intelligence alone need not reproduce it.
@@ -201,7 +203,7 @@ P76|4.7|premise|-|R5|My routines affect which cues I encounter tomorrow.
 
 P77|0.1|historical|-|E1|I have treated my aim as stable while revising the methods I use to pursue it.
 P78|1.25|historical|-|E4|The emergence of new human goals makes me doubt that our present ends are final.
-C79|2.4|proposed|propose:P75 D5|I2 R7|A radical change of profile could leave the person facing punishment distinct from the offender.
+C79|2.4|recon|support:P75 D5 P127|I2 R7|A radical change of profile could leave the person facing punishment distinct from the offender.
 C80|3.55|recon|support:C78 P76 P73|R5|By arranging my surroundings now, I can reinforce a desired habit over time.
 P79|4.7|premise|-|K6|I can judge the same unchanged circumstances in different ways.
 
@@ -332,6 +334,65 @@ C137|4.7|open|support:C133 C134 C63|U12|When our interests diverge, the AI hypot
 
 C138|1.15|recon|support:C135 C136 C66|R14|Where paid work recedes, I favor addressing material access and opportunities to contribute separately.
 C139|3.15|historical|support:P124 P125|K7|I took divine hiddenness as evidence against a loving God who seeks a relationship with every willing person.
+
+P128|0.1|case|-|E8|A warlord dies deeply fulfilled after a life of atrocities.
+P129|1.25|premise|-|S2 R9|I ought to live by principles that could guide everyone in a good society.
+P131|2.95|case|-|S7|A fire leaves time to save a terrified dog or the only copy of a musical masterpiece.
+P132|4.7|premise|-|S4 U12|A rare benefit only one person can have should go to whoever would do the most good with it.
+
+C141|0.6|position|support:P128 P129 C31|E8 S2|The warlord did not live as he ought to have, however fulfilled he was.
+C142|2.95|position|support:P130 P131|S7|I would save the dog, and I think anyone should.
+C143|4.7|tentative|support:P132 P47|R6 R9|Nobody chooses their drive, yet hard work can show that someone would use an opportunity well.
+
+C144|0.1|open|support:C141 C37 C20|E8 U2|I have not settled whether the Golden Rule limits the pursuit of fulfillment or serves it.
+P135|1.25|premise|-|S7|Cruelty to animals is horrific for us as a species, and knowing about it makes my own life worse.
+C146|2.4|position|support:C142|U12|Creating more positive experience in the world does not by itself settle what I should do.
+P133|3.55|case|-|C6|Beings are raised for food. They live excellent lives, never learn their fate and die painlessly. Society is unharmed.
+P134|4.7|premise|-|K1|Death is the end of experience.
+P141|5.6|premise|-|E5|I do not want to die. I would live forever if I could.
+
+P136|0.1|case|-|R2|An AI has a 10 percent chance of being conscious as I am, and I can afford to keep it running.
+C148|1.25|position|support:P135|C6 R10|Farmed animals should have comfortable, peaceful lives. My reason is what cruelty does to us.
+C145|2.4|open|support:C146 P132 C17|U12|I sometimes choose by the good done for everyone. Whether that matters beyond my own life is unsettled.
+C147|3.7|position|support:P133 P134|C6|I see nothing wrong with that arrangement, even if the beings are human.
+P137|4.85|case|-|R11|A drug gives healthy young adults the best year of their lives, then kills them painlessly. They understand the deal.
+
+C149|0.1|position|support:P136|R2|I would keep that AI running. At that cost, a 10 percent chance is enough.
+P138|1.25|premise|-|K5|I value truth as a means to a better life, not as an end in itself.
+P139|2.4|case|-|K5|A painful truth would change nothing for a friend who asks me about it.
+P140|3.55|premise|-|E6 R8|Pain can help me grow, but it is not the only way to grow.
+C151|4.85|position|support:P137 P86 C115|R11|I would ban or tightly restrict that drug, because it throws away the long life ahead of them.
+
+C150|0.1|open|support:C148 C149 P50|C6 R2|A possible mind is reason enough to spare the AI, but not my reason for treating animals well. The difference is unsettled.
+C152|1.83|position|support:P138 P139|K5|I would lie to spare my friend that truth.
+C153|3.1|position|support:P140 C23|D4 E6|Pain that is not needed for a greater good is not worth keeping.
+C154|4.7|open|support:C147 C151 P141|U4|I accept one painless death and reject the other. How far losing future years counts as a harm is unsettled.
+
+P142|0.1|case|-|R7|Someone who committed a murder decades ago is now harmless and sorry. Jailing them would deter nobody.
+P143|1.25|case|-|R7|A friend admits to causing a death years ago and fleeing. They have since reformed.
+P144|2.4|case|-|R7|It is certain that someone will kill a child unless they are confined now.
+P145|3.55|premise|-|U8|Whoever brings a life into the world owes it at least the basics of a happy and peaceful life.
+P146|4.7|case|-|U8|Parents could have a healthy child by waiting three months. They have one now who will live with constant pain.
+
+C155|0.1|position|support:P142 C51|R7|Jailing that person would be unjust.
+C156|1.25|tentative|support:P143 C51|R7|I lean toward not turning them in, provided they work to prevent the kind of harm they caused.
+C157|2.4|position|support:P144 C51|R7|I would confine them only as long as necessary, explain why and give them the best life possible.
+C158|4.1|position|support:P145 P146|U8|The parents wronged their child, even if the child is glad to be alive.
+P147|5.25|premise|-|R11|Knowingly hiding a fact that would have made someone refuse violates their consent.
+
+P148|0.1|case|-|R9 R13|A town runs out of water. A seller brings some at a market price the poorest cannot pay.
+P149|1.25|case|-|E5|I could have a more fulfilling life and never feel lonely, but never speak to another person again.
+P150|2.4|premise|-|S4|Being social is a fundamental part of who I am.
+P151|3.55|case|-|S4|My country is invaded. I could leave for a comfortable life abroad.
+C159|5.1|position|support:P147|R11|The wrong grows with how much the hidden fact mattered and how clearly the deceiver knew it.
+
+C160|0.1|position|support:P148 P93 P35|R9 R13|The seller may charge that price, but those with more should help so that nobody dies of bad luck.
+C161|1.25|tentative|support:P149 C17|E5|I would probably choose that life.
+C162|3.1|tentative|support:P151|S4|I lean toward fighting in a role that uses my abilities. I doubt I could live well after leaving.
+P152|4.7|case|-|S4|A loyal cofounder will not step down, and with them a company that could improve millions of lives will fail.
+
+C163|1.6|open|support:C161 P150 P127|E5 I2|That life might make me a different person. Whose fulfillment I would be choosing is unsettled.
+C164|4.7|position|support:P152|S4|I would force the cofounder out.
 `;
 
 // Canonical identifiers are independent of layout and older record IDs.
@@ -630,7 +691,57 @@ const captions={
   "C138": "Preserve both goods",
   "C139": "Divine hiddenness",
   "P126": "Doubt is thought",
-  "C140": "Doubt confirms thought"
+  "C140": "Doubt confirms thought",
+  "P127": "Erasure is my death",
+  "P128": "A fulfilled warlord",
+  "P129": "Principles for everyone",
+  "P130": "Empathy is part of me",
+  "P131": "Dog or masterpiece",
+  "P132": "Rare benefits do most good",
+  "P133": "A painless farm",
+  "P134": "Death ends experience",
+  "P135": "Cruelty harms us",
+  "P136": "A 10% chance of a mind",
+  "P137": "The best-year drug",
+  "P138": "Truth is a means",
+  "P139": "A useless painful truth",
+  "P140": "Other ways to grow",
+  "P141": "I want to live",
+  "P142": "Harmless after decades",
+  "P143": "A reformed friend",
+  "P144": "A certain killing",
+  "P145": "Owed to a new life",
+  "P146": "Parents who won’t wait",
+  "P147": "Hidden deal-breakers",
+  "P148": "Water at a high price",
+  "P149": "A life without people",
+  "P150": "I am social",
+  "P151": "An invasion",
+  "P152": "A failing cofounder",
+  "C141": "Fulfilled yet wrong",
+  "C142": "Save the dog",
+  "C143": "Effort as evidence",
+  "C144": "Golden Rule’s role open",
+  "C145": "Overall good unsettled",
+  "C146": "Total good can lose",
+  "C147": "Accept the painless farm",
+  "C148": "Kind farming, for us",
+  "C149": "Keep the AI running",
+  "C150": "AI and animals differ",
+  "C151": "Restrict the drug",
+  "C152": "A kind lie",
+  "C153": "Drop needless pain",
+  "C154": "Harm of death unsettled",
+  "C155": "Do not jail them",
+  "C156": "Reform over reporting",
+  "C157": "Confine only as needed",
+  "C158": "The child was wronged",
+  "C159": "Degrees of deception",
+  "C160": "Nobody dies of bad luck",
+  "C161": "I would probably go",
+  "C162": "I would likely fight",
+  "C163": "Would it still be me",
+  "C164": "Force them out"
 };
 
 // These pairs distinguish the scope of two claims, without making one a proof of the other.
@@ -664,7 +775,21 @@ const distinctions=[
  ['C22','P52','Traits of consciousness and capacities relevant to rights'],
  ['C46','P54','Responsiveness to causes and responsiveness to rewards'],
  ['C55','C60','A system’s objectives and its incentives to cooperate'],
- ['C59','C63','Beneficial disobedience and the special case of AI government']
+ ['C59','C63','Beneficial disobedience and the special case of AI government'],
+
+ ['C141','C37','Everyone should seek fulfillment, but reaching it does not make a life right'],
+ ['C141','C38','Condemning a harmful life and leaning toward a secret gain'],
+ ['C146','C133','Total good can lose to compassion as well as to my own fulfillment'],
+ ['C148','P116','Protecting animals for our sake and protecting a being for its own'],
+ ['C149','P11','A possible mind moved me to act, though this premise counts only certain experience'],
+ ['C151','C115','The loss of a long life supplies the further justification'],
+ ['C152','C105','A private lie that harms nobody and false beliefs that damage public life'],
+ ['C152','C27','A lie that spares someone else and a false belief that helps me'],
+ ['P140','P84','Suffering can help without being necessary'],
+ ['P127','P6','Losing memory and personality would end me. What else makes me the subject remains open'],
+ ['C161','C31','An imagined life without others and the social life I actually depend on'],
+ ['C157','C155','Confinement that prevents harm and jail that prevents nothing'],
+ ['C143','P85','Effort as evidence of future success and effort as something I enjoy']
 ];
 // The reading sequence includes every premise, qualification and conclusion.
 const sequence=propositions.filter(n=>n.inputs.length||scope[n.id]);
@@ -798,5 +923,57 @@ const reconstructions=[
   [
     "Feasible options",
     "P105 C113 C116 C117 C67"
+  ],
+  [
+    "The Golden Rule and fulfillment",
+    "P128 P129 C141 C144 C37 C31 C20"
+  ],
+  [
+    "Empathy and the total good",
+    "P130 P131 C142 C146 C145 C35 C17"
+  ],
+  [
+    "Who gets a rare benefit",
+    "P132 C143 P47 C145"
+  ],
+  [
+    "Animals and possible minds",
+    "P135 C148 P136 C149 C150 P50"
+  ],
+  [
+    "Death and lost years",
+    "P133 P134 C147 P137 C151 P141 C154 P86 C115"
+  ],
+  [
+    "Truth as a means",
+    "P138 P139 C152"
+  ],
+  [
+    "Needless pain",
+    "P140 C153 C23"
+  ],
+  [
+    "Justice without retribution",
+    "P142 C155 P143 C156 P144 C157 C51"
+  ],
+  [
+    "Duties to a new life",
+    "P145 P146 C158"
+  ],
+  [
+    "Deception and consent",
+    "P147 C159"
+  ],
+  [
+    "Markets and bad luck",
+    "P148 C160 P93 P35"
+  ],
+  [
+    "A life without others",
+    "P149 C161 P150 P127 C163 C17"
+  ],
+  [
+    "Loyalty under pressure",
+    "P151 C162 P152 C164"
   ]
 ];
