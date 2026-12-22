@@ -800,6 +800,41 @@ const links=propositions.flatMap(n=>n.inputs.map(k=>({from:k,to:n.id,kind:n.kind
 for(const [a,b] of [...distinctions,...Object.entries(scope)]){
   if(a!==b&&!links.some(l=>(l.from===a&&l.to===b)||(l.from===b&&l.to===a)))links.push({from:a,to:b,kind:'relation'});
 }
+// Topics on the map. Each statement belongs to one, chosen so most reasoning stays within a topic.
+const sections=[
+ ['Thought and certainty',
+  'P126 P2 P1 P3 C140 D1 C1 C3 P4 C2 D2 P5 C4 P7 C6 C8 C9 P9 P12 P13 C13 P79 C83 P124 P125 C139'],
+ ['Who I am',
+  'D5 P6 C5 P8 C7 C10 P10 C11 P14 C71 C14 C15 C16 C74 P127 P75 C79 P80 C84'],
+ ['Other possible minds',
+  'P23 C22 P116 P50 P51 P52 C49 C50 C53 P113 P114 C125 C127 P135 P136 C148 C149 C150 P111 P112 C124 P118 C129'],
+ ['What makes my life good',
+  'P11 C12 P15 P16 C17 P29 C27 P45 P46 C44 P81 P83 C86 C88 P84 C91 D8 C131 P149 C161 P150 C163 P138 P139 C152'],
+ ['Love, work and purpose',
+  'D3 C21 P62 C62 P64 P66 C65 C66 P71 P72 C73 C77 P78 C82 P82 C87 P85 C90 P122 P123 C135 C136 C138'],
+ ['Pain and desire as reasons',
+  'P24 P25 C23 P26 P27 P28 P69 C26 P70 C70 C72 P140 C153'],
+ ['Fair chances',
+  'P35 P42 P43 C41 C42 C43 P92 P93 C96 C97 C100 P148 C160'],
+ ['Duty and the Golden Rule',
+  'P21 P22 C20 C24 C31 P38 P39 C36 C37 P40 C38 C39 P74 C76 P91 P94 C99 P121 C133 P128 P129 C141 C144 P151 C162'],
+ ['Empathy and the good of others',
+  'P30 C28 P34 P37 P130 C35 P131 P132 C142 C143 C146 C145 P152 C164 P88 P89 C93 P90 C94 C95 C98'],
+ ['Kindness and trust',
+  'P31 C29 C32 C33 P41 C40 P59 C60 P65 P68 C64 C67 P95 P96 C101 C103 C112 C117'],
+ ['Future selves and new lives',
+  'P19 P20 C19 P145 P146 C158'],
+ ['Freedom and justice',
+  'P17 P18 C18 P47 P48 C45 C46 P53 C48 C51 D6 P73 C75 C78 P76 C80 C85 C89 P142 P143 P144 C155 C156 C157'],
+ ['Informed choice and lost years',
+  'P55 P57 C54 C56 P77 C81 P86 P87 C92 P103 P104 C111 C115 P133 P134 P141 C147 P137 C151 C154 P147 C159'],
+ ['Truth, rules and liberty',
+  'C25 P32 C30 P33 P36 C34 D4 P44 C57 C68 C69 P97 C102 P99 C105 C107 P106 P107 C114 P109 C119 C120'],
+ ['Power, markets and media',
+  'P49 C47 P54 C52 P58 C58 C61 P98 C104 P100 C106 C108 P101 P102 D7 C109 C110 P105 C113 P108 C116 P110 C118 C121 C122 C123'],
+ ['Governing with AI',
+  'P56 C55 C59 P115 P117 C126 P119 C128 C130 P120 C132 P60 P61 P67 C63 P63 C134 C137']
+];
 // The reading sequence includes every premise, qualification and conclusion.
 const sequence=propositions.filter(n=>n.inputs.length||scope[n.id]);
 

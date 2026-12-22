@@ -81,7 +81,7 @@ for(const [k,tests] of Object.entries(examples))assert(byId.has(k)&&tests.every(
 console.log('Reconstruction:',byId.size,'statements,',sequence.length,'reading steps,',propositions.reduce((a,n)=>a+n.inputs.length,0),'input references');
 
 // Every connection must be drawn from end to end, and no line may run behind a card.
-const {links,layout}=vm.runInNewContext(read('docs/system.js')+read('docs/layout.js')+';({links,layout})');
+const {links,layout,sections}=vm.runInNewContext(read('docs/system.js')+read('docs/layout.js')+';({links,layout,sections})');
 const names=a=>a.map(([from,to])=>from+' '+to).sort();
 assert.deepEqual(names(layout.routes),names(links.map(l=>[l.from,l.to])),'Run node layout.cjs');
 assert.deepEqual(Object.keys(layout.nodes).sort(),[...byId.keys()].sort(),'Run node layout.cjs');
@@ -91,12 +91,24 @@ cards.forEach(([a,[x,y]],i)=>cards.slice(i+1).forEach(([b,[u,v]])=>
 const relation=new Set(links.filter(l=>l.kind==='relation').map(l=>l.from+' '+l.to));
 for(const [from,to,p] of layout.routes){
   const related=relation.has(from+' '+to),name=from+' to '+to;
-  const touches=(id,x,y)=>{const [u,v]=layout.nodes[id];return Math.abs(x-u)<cardW/2&&Math.abs(y-v)===cardH/2};
+  const touches=(id,x,y)=>{const [u,v]=layout.nodes[id];const dx=Math.abs(x-u),dy=Math.abs(y-v);return dx<cardW/2&&dy===cardH/2||related&&dx===cardW/2&&dy<cardH/2};
   const ends=[[p[0],p[1]],[p.at(-2),p.at(-1)+(related?0:layout.joint)]];
   assert(related&&touches(to,...ends[0])?touches(from,...ends[1]):touches(from,...ends[0])&&touches(to,...ends[1]),name+' is not attached');
   for(let i=2;i<p.length;i+=2){
     const [x1,x2]=[p[i-2],p[i]].sort((a,b)=>a-b),[y1,y2]=[p[i-1],p[i+1]].sort((a,b)=>a-b);
     for(const [id,[u,v]] of cards)assert(x2<=u-cardW/2||x1>=u+cardW/2||y2<=v-cardH/2||y1>=v+cardH/2,name+' runs behind '+id);
+  }
+}
+assert.deepEqual([...sections.flatMap(([,ids])=>ids.split(' '))].sort(),[...byId.keys()].sort(),'Every statement belongs to one topic');
+// Lines from different statements may cross but never share a stretch.
+const stretches=new Map();
+for(const [from,to,p] of layout.routes){
+  const net=links.find(l=>l.from===from&&l.to===to).kind==='relation'?from+' '+to:from;
+  for(let i=2;i<p.length;i+=2){
+    const upright=p[i]===p[i-2];assert(upright||p[i+1]===p[i-1],from+' to '+to+' is slanted');
+    const key=upright?'x'+p[i]:'y'+p[i+1],[a,b]=(upright?[p[i-1],p[i+1]]:[p[i-2],p[i]]).sort((m,n)=>m-n);
+    for(const o of stretches.get(key)||[])assert(o.net===net||o.a>=b||a>=o.b,o.net+' and '+net+' overlap');
+    stretches.set(key,[...(stretches.get(key)||[]),{net,a,b}]);
   }
 }
 console.log(layout.routes.length+' of '+links.length+' connections drawn');

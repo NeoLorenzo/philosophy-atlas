@@ -20,8 +20,7 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const node=id=>byId.get(id);
 const small=()=>innerWidth<=730;
 const [width,height]=layout.card,dx=326;
-const xs=propositions.map(n=>layout.nodes[n.id][0]),ys=propositions.map(n=>layout.nodes[n.id][1]);
-const bounds=[Math.min(...xs)-width/2-40,Math.min(...ys)-height/2-40,Math.max(...xs)+width/2+40,Math.max(...ys)+height/2+40];
+const bounds=[Math.min(...layout.areas.map(a=>a[1]))-90,Math.min(...layout.areas.map(a=>a[2]))-90,Math.max(...layout.areas.map(a=>a[1]+a[3]))+90,Math.max(...layout.areas.map(a=>a[2]+a[4]))+90];
 const steps=sequence;
 const historyStack=[];
 let z=1,tx=0,ty=0,mode='map',active='C1',saved=null;
@@ -118,12 +117,16 @@ function curve(p){
   }
   return d+'L'+p.at(-2)+' '+p.at(-1);
 }
+const topic=new Map(sections.flatMap(([,ids],i)=>ids.split(' ').map(k=>[k,i])));
 const relations=new Set(links.filter(l=>l.kind==='relation').map(l=>l.from+' '+l.to));
 function map(){
   mode='map';resetField();
   let lines='';
-  for(const [from,to,p] of layout.routes){
-    lines+='<path class="'+(relations.has(from+' '+to)?'relation':'input')+'" data-from="'+from+'" data-to="'+to+'" d="'+curve(p)+'"/>';
+  for(const [title,x,y,w,h] of layout.areas)lines+='<rect class="area" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="28"/><text x="'+(x+52)+'" y="'+(y+92)+'">'+title+'</text>';
+  // Lines between topics go first, so each topic’s own reasoning stays on top.
+  const far=([a,b])=>topic.get(a)!==topic.get(b);
+  for(const [from,to,p] of [...layout.routes].sort((a,b)=>far(b)-far(a))){
+    lines+='<path class="'+(relations.has(from+' '+to)?'relation':'input')+(far([from,to])?' far':'')+'" data-from="'+from+'" data-to="'+to+'" d="'+curve(p)+'"/>';
   }
   for(const [x,y] of layout.dots)lines+='<circle cx="'+x+'" cy="'+y+'" r="4.5"/>';
   for(const n of propositions)if(n.inputs.length){
@@ -213,7 +216,9 @@ function start(save=true){
   if(mode!=='map')map();
   field.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));light();
   active='C1';
-  setView(point(node('C2'))[0],point(node('C1'))[1]+60,.62);
+  // Open on the first topic, with its title in view.
+  const [,x,y,w]=layout.areas[0],scale=Math.min(.75,space.clientWidth/(w+80));
+  setView(x+w/2,y-40+space.clientHeight/2/scale,scale);
 }
 function fit(){
   closeIdea();remember();
@@ -248,6 +253,7 @@ for(const n of propositions){
   mini.insertAdjacentHTML('beforeend',`<rect class="${group(n)}" x="${x-123}" y="${y-65}" width="246" height="130" rx="18"/>`);
 }
 mini.insertAdjacentHTML('beforeend','<rect id="viewport"/>');
+mini.insertAdjacentHTML('afterbegin',layout.areas.map(([,x,y,w,h])=>'<rect class="area" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="60"/>').join(''));
 mini.onclick=e=>{
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(mini.getScreenCTM().inverse());
   const dist=n=>Math.hypot(point(n)[0]-p.x,point(n)[1]-p.y);

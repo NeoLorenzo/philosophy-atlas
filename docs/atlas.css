@@ -140,3 +140,12 @@ article{padding:0 20px 50px}
 .distant .node em{display:block;font:600 40px/1 Georgia,serif;letter-spacing:-1px;text-align:center}
 .footkey em:nth-child(4):before{border-top:2px dotted #97729c}
 #mini{width:190px;height:160px}
+
+/* Topics */
+.lines .area{fill:#fbfbf7;stroke:#dcdfd6;stroke-width:2px}
+.lines text{font:600 62px Georgia,serif;letter-spacing:-1.5px;fill:#24483e;stroke:none}
+.distant .lines text{font-size:84px}
+#mini .area{fill:#eceee6}
+.lines .input.far{stroke:#6f93ad}
+.lines .input.far.lit{stroke:#1f5274}
+.footkey em:nth-child(5):before{border-top-color:#6f93ad}
